@@ -70,8 +70,8 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 .spark{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:80;pointer-events:none;animation:spark .7s ease-out forwards}
 @keyframes spark{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(160deg);opacity:0}}
 #win{position:absolute;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;pointer-events:none}
-#win .bigstar{width:86%;max-width:420px;display:flex;justify-content:center;gap:4%}
-#win .bigstar svg{width:30%;max-width:130px;display:block;animation:starpop 1s cubic-bezier(.3,1.6,.5,1) both}
+#win .bigstar{width:92%;max-width:520px;display:flex;justify-content:center;gap:2.5%}
+#win .bigstar svg{width:23%;max-width:120px;display:block;animation:starpop 1s cubic-bezier(.3,1.6,.5,1) both}
 #win .bigstar svg.off{opacity:.55}
 @keyframes starpop{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.15) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
 .winbtns{display:flex;gap:28px;pointer-events:auto}
@@ -87,7 +87,7 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 .lockbtn{background:#FFF3E0;box-shadow:0 5px 0 #E65100}
 #game.land #lockGame{position:absolute;left:12px;top:104px;z-index:70}
 #game.port #lockGame{position:absolute;left:100px;top:12px;z-index:70}
-body.locked #sizes,body.locked .lockbtn{display:none!important}
+body.locked .lockbtn{display:none!important} /* size buttons stay usable while locked (v13) */
 #unlock{position:fixed;right:6px;bottom:6px;width:52px;height:52px;z-index:300;display:none;opacity:.45;touch-action:none}
 body.locked #unlock{display:block}
 #unlock svg{width:100%;height:100%;display:block}
@@ -100,7 +100,7 @@ body.locked #unlock{display:block}
 #pics{overscroll-behavior:contain}
 /* profiles */
 .pic .stars{position:absolute;right:4px;top:4px;display:flex;gap:2px}
-.pic .stars svg{width:38px;height:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.pic .stars svg{width:34px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .pic .stars{background:rgba(255,255,255,.55);border-radius:14px;padding:2px 4px}
 .setbtn .prog{position:absolute;left:14%;right:6%;bottom:16%;height:14px;border-radius:7px;background:rgba(255,255,255,.8);box-shadow:0 0 0 3px rgba(0,0,0,.15)}
 .setbtn .prog i{display:block;height:100%;background:#FFD600;border-radius:7px}
@@ -138,6 +138,8 @@ body.locked #manageBtn{display:none!important}
 @media (orientation:landscape){#pics.sets{grid-template-columns:repeat(3,max(200px,min(340px,calc((100vh - 176px)/1.7),calc((100vw - 120px)/3))));justify-content:center;gap:26px}}
 @media (orientation:landscape) and (max-height:500px){#pics.sets{gap:18px;padding:8px 18px 24px}.setbtn{border-width:7px;border-radius:24px}}
 @media (max-width:700px){#pics.sets{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;padding:10px 18px 30px}}
+@media (orientation:portrait) and (max-width:900px){#sizes{order:5;flex-basis:100%;justify-content:center}.title{flex:1}}
+@media (orientation:landscape) and (max-height:500px){.topbar{gap:10px;padding:8px 12px 6px}.sizebtn{width:64px;height:56px;border-width:5px;padding:4px}.topbar .iconbtn{width:58px;height:58px;padding:9px}.title #whoBtn>span:not(.av){display:none}.title #whoBtn .av{width:56px;height:56px}#sizes{gap:8px}}
 @media (max-width:700px){.topbar{gap:10px}.sizebtn{width:72px;height:64px;border-width:5px}.topbar .iconbtn{width:64px;height:64px;padding:10px}.title #whoBtn>span:not(.av){display:none}.title #whoBtn .av{width:60px;height:60px}}
 @keyframes fall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 </style>
@@ -573,7 +575,7 @@ var SETS=[{id:'trucks',name:'Trucks & Planes',col:'#0288D1',pics:PICS},{id:'mons
 /* ---------- storage ---------- */
 function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
-var GRIDS=[[2,2],[3,2],[3,3]];
+var GRIDS=[[2,2],[3,2],[3,3],[4,4]]; // star tier = index+1 (add a size here and stars/progress follow)
 var gridIdx=load('op_grid',0);if(!(gridIdx>=0&&gridIdx<GRIDS.length))gridIdx=0;
 var soundOn=load('op_snd',true);
 var setIdx=-1; // -1 = set picker
@@ -601,8 +603,8 @@ function curP(){for(var i=0;i<PR.list.length;i++)if(PR.list[i].id===PR.cur)retur
 /* stars v11: per-size records stay as saved (stars[pic]['2x2'|'3x2'|'3x3']); shown as tiers = hardest size finished (2x2=1, 3x2=2, 3x3=3) */
 function tierOf(pr,id){var ps=(pr.stars||{})[id]||{},t=0;GRIDS.forEach(function(g,i){if(ps[g[0]+'x'+g[1]])t=i+1;});return t;}
 function starCount(pr){var n=0;Object.keys(pr.stars||{}).forEach(function(k){n+=tierOf(pr,k);});return n;}
-function starRow(n){var s='';for(var i=0;i<3;i++)s+=i<n?I.star:I.starOff;return s;}
-function setProgress(pr,st){var n=0;st.pics.forEach(function(p){n+=tierOf(pr,p.id);});return n/(st.pics.length*3);}
+function starRow(n){var s='';for(var i=0;i<GRIDS.length;i++)s+=i<n?I.star:I.starOff;return s;}
+function setProgress(pr,st){var n=0;st.pics.forEach(function(p){n+=tierOf(pr,p.id);});return n/(st.pics.length*GRIDS.length);}
 
 /* ---------- sound ---------- */
 var ac=null;
@@ -774,7 +776,7 @@ function bindPiece(pc){
     }
     var pt=stagePt(e),b=G.b,sx=b.x+pc.c*G.cw,sy=b.y+pc.r*G.ch;
     var dx=(pc.x+G.ew/2)-(sx+G.cw/2),dy=(pc.y+G.eh/2)-(sy+G.ch/2);
-    var near=Math.hypot(dx,dy)<Math.min(G.cw,G.ch)*.5;
+    var near=Math.hypot(dx,dy)<Math.min(G.cw,G.ch)*(G.pieces.length>=16?.62:.5);
     var inSlot=pt.x>=sx&&pt.x<=sx+G.cw&&pt.y>=sy&&pt.y<=sy+G.ch;
     if(near||inSlot){place(pc);}
     else{
@@ -816,7 +818,7 @@ function celebrate(){
   var earn=1;GRIDS.forEach(function(g,i){if(g[0]===G.cols&&g[1]===G.rows)earn=i+1;});G.earned=earn;
   var bs=$('bigstar');bs.innerHTML=starRow(earn);bs.dataset.earned=earn;
   Array.prototype.forEach.call(bs.children,function(el,i){el.style.animationDelay=(i<earn?.15+i*.35:.15+earn*.35)+'s';if(i>=earn)el.classList.add('off');});
-  for(var k=0;k<earn;k++)tone([784,988,1319][k],.9+k*.35,.35,'triangle',.18);
+  for(var k=0;k<earn;k++)tone([784,988,1175,1568][k],.9+k*.3,.35,'triangle',.18);
   winEl.classList.remove('hidden');
   var W=game.clientWidth;confetti.innerHTML='';
   for(var i=0;i<70;i++){var c=document.createElement('div');c.className='conf';c.style.left=(Math.random()*W)+'px';c.style.background=COLORS[i%COLORS.length];
