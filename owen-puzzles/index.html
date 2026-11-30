@@ -452,9 +452,68 @@ var EM=[
  T(180,0)+'<g '+OL+'>'+E(510,532,52,38,'#fff')+C(560,488,30,'#fff')+E(548,476,10,18,'#212121')+C(570,482,5,'#263238')+C(588,494,6,'#263238')+
  C(490,520,8,'#212121','stroke="none"')+C(520,548,7,'#212121','stroke="none"')+C(555,505,5,'#212121','stroke="none"')+'<path d="M460 540 q-28 -10 -30 -34" fill="none" stroke-width="7"/>'+R(530,510,40,10,'#E53935',4)+'</g></g></g>';}}
 ];
-MT.forEach(function(p){p.svg=p.draw();});EM.forEach(function(p){p.svg=p.draw();});
+function airSky(o){o=o||{};return sky({sky:o.sky,sx:o.sx,sy:o.sy,clouds:o.clouds||[[50,120,.9],[330,70,.7],[560,470,.8],[100,440,.6]]});}
+var AIR=[
+{id:'air_liner',draw:function(){return airSky({clouds:[[40,90,.8],[420,60,.6],[600,200,.7]]})+R(0,470,800,130,'#9E9E9E')+'<path d="M0 535 H800" stroke="#fff" stroke-width="10" stroke-dasharray="50 30"/>'+'<g '+OL+'>'+
+ R(40,300,60,170,'#B0BEC5')+P('M20 300 H120 L105 250 H35 Z','#4FC3F7')+R(30,240,80,14,'#78909C',4)+
+ T(440,300,-16)+P('M-60 -10 L40 -10 L-10 -110 L-50 -110 Z','#2E7D32')+P('M-300 0 Q-300 -40 -240 -40 H220 Q300 -40 320 0 Q300 40 220 40 H-240 Q-300 40 -300 0 Z','#FAFAFA')+
+ P('M-300 0 L-340 -100 L-280 -100 L-220 -30 Z','#FF9800')+P('M-280 10 H300','none','stroke="#FF9800" stroke-width="12"')+P('M260 -26 Q300 -24 312 0 H260 Z','#0D47A1')+
+ [-200,-160,-120,-80,-40,0,40,80,120,160].map(function(x){return C(x,-14,9,'#4FC3F7');}).join('')+
+ P('M-40 20 L120 20 L0 150 L-60 150 Z','#43A047')+E(30,80,46,20,'#B0BEC5')+'</g></g>';}},
+{id:'air_prop',draw:function(){return airSky({sky:'#B3E5FC',clouds:[[40,470,.8],[560,470,.7],[330,60,.6]]})+hills()+
+ '<path d="M40 330 C40 120 300 100 300 250 C300 380 140 380 150 280 C160 200 260 200 330 260" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" opacity=".9"/>'+
+ '<path d="M40 330 C40 120 300 100 300 250 C300 380 140 380 150 280 C160 200 260 200 330 260" fill="none" stroke="#F48FB1" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>'+'<g '+OL+'>'+
+ T(480,250,-18)+P('M-170 0 Q-160 -22 -60 -26 H140 Q210 -22 230 20 Q210 60 140 68 H-60 Q-160 64 -170 40 Z','#AB47BC')+P('M40 -18 H120 Q160 -14 170 12 H40 Z','#B3E5FC')+
+ P('M-160 0 L-200 -90 L-140 -90 L-90 -10 Z','#FFEB3B')+P('M-160 36 L-220 50 L-210 62 L-110 50 Z','#FFEB3B')+P('M-60 40 H120 L40 150 L-40 150 Z','#FFEB3B')+
+ star(-90,20,18,'#FFEB3B')+'<path d="M-140 30 H200" stroke="#FFEB3B" stroke-width="8"/>'+
+ C(236,20,18,'#FFEB3B')+E(250,20,12,90,'#8D6E63','opacity=".9"')+C(250,20,8,'#5D4037')+'</g></g>';}},
+{id:'air_heli',draw:function(){return airSky({sky:'#81D4FA',sx:110,sy:100,clouds:[[330,60,.7],[560,90,.6]]})+city()+R(0,470,800,130,'#66BB6A')+'<g '+OL+'>'+
+ '<path d="M170 130 H650" stroke="#37474F" stroke-width="14" stroke-linecap="round"/>'+R(400,130,20,50,'#455A64')+
+ P('M330 260 L120 240 L120 270 L330 300 Z','#1E88E5')+P('M120 200 L100 290 L140 290 L150 210 Z','#FFC107')+C(120,250,26,'none','stroke="#455A64" stroke-width="6"')+
+ C(450,270,110,'#1E88E5')+P('M450 160 A110 110 0 0 1 560 270 H450 Z','#B3E5FC')+P('M450 160 V270 H560','none','stroke="#37474F" stroke-width="5"')+
+ R(360,240,60,46,'#FFC107',10)+'<path d="M380 380 L360 420 M520 380 L540 420 M300 420 H600" stroke="#37474F" stroke-width="10" stroke-linecap="round" fill="none"/>'+'</g>';}},
+{id:'air_fighter',draw:function(){return airSky({sky:'#64B5F6',clouds:[[40,100,.7],[600,440,.9],[200,480,.7]]})+mountains()+'<g '+OL+'>'+
+ T(420,280,-10)+P('M-260 0 Q-320 -14 -380 -10 Q-330 4 -380 18 Q-320 16 -260 6 Z','#FF7043')+P('M-250 -6 Q-290 -4 -320 2 Q-290 8 -250 6 Z','#FFEB3B','stroke="none"')+
+ P('M-260 -24 H200 Q300 -20 340 0 Q300 20 200 24 H-260 Z','#90A4AE')+P('M-220 -24 L-280 -120 L-230 -120 L-140 -24 Z','#78909C')+
+ P('M-80 10 L100 10 L-40 130 L-110 130 Z','#78909C')+P('M-60 -10 L60 -10 L-60 -60 L-100 -60 Z','#78909C')+P('M140 -22 Q200 -60 260 -14 Z','#FFD54F')+
+ P('M-200 -2 H240','none','stroke="#546E7A" stroke-width="6"')+star(-150,-70,0,'#fff')+C(-170,8,14,'#E53935')+C(-170,8,6,'#fff')+'</g></g>';}},
+{id:'air_balloon',draw:function(){var cols=['#E53935','#FFEB3B','#43A047','#1E88E5','#AB47BC','#FF9800'],s='';
+ for(var i=0;i<6;i++){var x0=200+i*66.7;s+=P('M400 330 Q'+(x0-10)+' 300 '+(x0+33)+' 80 Q400 40 400 40','none');}
+ var g='';var segs=[[-200,-140],[-140,-70],[-70,0],[0,70],[70,140],[140,200]];
+ segs.forEach(function(q,i){g+=P('M400 330 C'+(400+q[0]*1.15)+' 260 '+(400+q[0]*1.1)+' 40 400 40 C'+(400+q[1]*1.1)+' 40 '+(400+q[1]*1.15)+' 260 400 330 Z',cols[i]);});
+ return airSky({clouds:[[40,140,.8],[580,300,.8],[120,420,.6]]})+hills()+'<g '+OL+'>'+
+ T(400,0)+'<g transform="translate(-400 0)">'+P('M400 330 C170 300 150 40 400 40 C650 40 630 300 400 330 Z','#E53935')+'</g></g>'+
+ [[-1,'#FFEB3B'],[-.55,'#43A047'],[-.18,'#1E88E5'],[.18,'#AB47BC'],[.55,'#FF9800']].map(function(q){var k=q[0],k2=k+(k<0?.37:.37);return '';}).join('')+
+ P('M400 40 C320 40 290 300 400 330 C510 300 480 40 400 40 Z','#FFEB3B')+P('M400 40 C370 40 360 300 400 330 C440 300 430 40 400 40 Z','#1E88E5')+
+ 
+ '<path d="M350 320 L360 400 M450 320 L440 400 M385 330 L390 400 M415 330 L410 400" stroke="#5D4037" stroke-width="5"/>'+R(345,400,110,70,'#A1887F',10)+'<path d="M345 420 H455 M345 445 H455" stroke="#795548" stroke-width="5"/>'+
+ T(640,130,0,.35)+P('M0 330 C-230 300 -250 40 0 40 C250 40 230 300 0 330 Z','#26C6DA')+P('M0 40 C-80 40 -110 300 0 330 C110 300 80 40 0 40 Z','#fff')+R(-50,400,100,70,'#A1887F',10)+'<path d="M-40 320 L-40 400 M40 320 L40 400" stroke="#5D4037" stroke-width="10"/></g>'+'</g>';}},
+{id:'air_rocket',draw:function(){return space()+C(130,130,70,'#ECEFF1','stroke="#B0BEC5" stroke-width="5"')+C(105,110,14,'#CFD8DC')+C(155,160,10,'#CFD8DC')+C(150,100,8,'#CFD8DC')+
+ C(700,620,260,'#43A047')+E(620,500,70,36,'#1E88E5')+E(740,430,40,24,'#1E88E5')+'<g '+OL+'>'+
+ T(430,300,25)+P('M-40 150 Q-30 230 0 270 Q30 230 40 150 Z','#FF7043')+P('M-22 150 Q-15 205 0 230 Q15 205 22 150 Z','#FFEB3B','stroke="none"')+
+ P('M-60 -120 Q0 -260 60 -120 V150 H-60 Z','#FAFAFA')+P('M-60 -120 Q0 -260 60 -120 Z','#E53935')+C(0,-40,30,'#4FC3F7','stroke-width="8"')+
+ P('M-60 60 L-120 150 H-60 Z','#E53935')+P('M60 60 L120 150 H60 Z','#E53935')+R(-14,60,28,90,'#E53935',6)+R(-60,140,120,16,'#90A4AE',4)+'</g></g>';}},
+{id:'air_blimp',draw:function(){return airSky({sky:'#FFCC80',sx:650,sy:420,clouds:[[40,90,.8],[330,50,.6],[600,140,.7]]})+P('M0 470 Q200 430 400 465 T800 455 V600 H0 Z','#8D6E63')+P('M0 520 Q200 490 400 520 T800 510 V600 H0 Z','#6D4C41')+'<g '+OL+'>'+
+ P('M140 250 L70 170 L120 165 L190 225 Z','#1565C0')+P('M140 290 L70 370 L120 375 L190 315 Z','#1565C0')+
+ E(400,270,290,110,'#B0BEC5')+P('M130 270 H670','none','stroke="#1565C0" stroke-width="22"')+E(400,270,290,110,'none')+
+ P('M160 270 L60 270 L80 240 L170 255 Z','#1565C0')+star(550,220,24,'#FFEB3B')+star(470,215,16,'#FFEB3B')+
+ R(330,370,140,50,'#FAFAFA',14)+[350,385,420].map(function(x){return R(x,382,24,22,'#4FC3F7',5);}).join('')+'<path d="M350 370 L360 376 M450 370 L440 376" stroke="#37474F" stroke-width="5"/>'+'</g>';}},
+{id:'air_seaplane',draw:function(){return airSky({sky:'#B2EBF2',clouds:[[40,90,.8],[330,60,.6]]})+P('M0 320 L140 200 L240 300 L380 170 L520 310 L640 210 L800 330 V400 H0 Z','#66BB6A')+sea(390,'#26A69A')+'<g '+OL+'>'+
+ R(200,150,420,30,'#1E88E5',14)+'<path d="M330 180 L360 230 M500 180 L470 230" stroke="#455A64" stroke-width="8"/>'+
+ P('M150 230 Q160 208 260 204 H540 Q610 208 630 250 Q610 290 540 298 H260 Q160 294 150 270 Z','#FAFAFA')+P('M440 212 H520 Q560 216 570 242 H440 Z','#B3E5FC')+
+ P('M160 230 L120 140 L180 140 L230 220 Z','#1E88E5')+'<path d="M240 254 H600" stroke="#1E88E5" stroke-width="10"/>'+
+ '<path d="M300 298 L290 370 M520 298 L530 370 M380 298 L380 370 M460 298 L460 370" stroke="#455A64" stroke-width="8"/>'+
+ P('M200 370 H600 Q640 372 650 390 Q640 410 600 410 H220 Q200 400 200 370 Z','#FFC107')+
+ C(636,250,18,'#1E88E5')+E(650,250,12,80,'#8D6E63','opacity=".9"')+C(650,250,8,'#5D4037')+'</g>'+wavesFront(470)+'</g>';}},
+{id:'air_shuttle',draw:function(){return space()+C(400,860,420,'#1E88E5')+P('M80 600 Q120 480 260 470 Q300 520 380 500 Q460 450 560 470 Q680 480 720 600 Z','#43A047','opacity=".9"')+C(400,860,420,'none','stroke="#81D4FA" stroke-width="14" opacity=".6"')+'<g '+OL+'>'+
+ T(410,250,-12)+P('M-250 -40 H160 Q280 -30 320 10 Q280 50 160 50 H-250 Z','#FAFAFA')+P('M240 -22 Q290 -10 310 10 H240 Z','#263238')+P('M286 -14 Q310 0 320 10 Q300 0 286 -14','#263238')+
+ P('M-250 -40 L-300 -150 L-240 -150 L-170 -40 Z','#FAFAFA')+P('M-120 50 L160 50 L-60 140 L-200 140 Z','#ECEFF1')+P('M-200 140 L-120 50 L-180 50 L-250 140 Z','#263238','opacity=".9"')+
+ P('M-280 -30 L-320 -30 L-320 40 L-280 40 Z','#78909C')+P('M-330 -20 Q-380 5 -330 30 Z','#FF7043')+
+ [-20,20,60,100,140].map(function(x){return R(x,-30,22,16,'#4FC3F7',4);}).join('')+P('M-250 20 H160','none','stroke="#E53935" stroke-width="8"')+star(-60,-8,16,'#1E88E5')+'</g></g>';}}
+];
+MT.forEach(function(p){p.svg=p.draw();});EM.forEach(function(p){p.svg=p.draw();});AIR.forEach(function(p){p.svg=p.draw();});
 /* picture sets (only finished sets are listed; others stay in art-src until ready) */
-var SETS=[{id:'trucks',name:'Trucks & Planes',col:'#0288D1',pics:PICS},{id:'monster',name:'Monster Trucks',col:'#8E24AA',pics:MT},{id:'emergency',name:'Emergency',col:'#D32F2F',pics:EM}];
+var SETS=[{id:'trucks',name:'Trucks & Planes',col:'#0288D1',pics:PICS},{id:'monster',name:'Monster Trucks',col:'#8E24AA',pics:MT},{id:'emergency',name:'Emergency',col:'#D32F2F',pics:EM},{id:'air',name:'Air Vehicles',col:'#00897B',pics:AIR}];
 /* ---------- storage ---------- */
 function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
