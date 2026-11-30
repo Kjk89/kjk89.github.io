@@ -81,6 +81,21 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
 #confetti{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:90}
 .conf{position:absolute;top:-30px;width:16px;height:24px;border-radius:4px;animation:fall linear forwards}
+/* kid lock */
+.lockbtn{background:#FFF3E0;box-shadow:0 5px 0 #E65100}
+#game.land #lockGame{position:absolute;left:12px;top:104px;z-index:70}
+#game.port #lockGame{position:absolute;left:100px;top:12px;z-index:70}
+body.locked #sizes,body.locked .lockbtn{display:none!important}
+#unlock{position:fixed;right:6px;bottom:6px;width:52px;height:52px;z-index:300;display:none;opacity:.45;touch-action:none}
+body.locked #unlock{display:block}
+#unlock svg{width:100%;height:100%;display:block}
+#unlock .ring{fill:none;stroke:#E53935;stroke-width:5;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:26px 26px}
+#unlock.holding{opacity:1}
+#unlock.holding .ring{stroke-dashoffset:0;transition:stroke-dashoffset 3s linear}
+#resume{position:fixed;left:0;top:0;right:0;bottom:0;z-index:250;background:rgba(41,182,246,.92);display:flex;align-items:center;justify-content:center}
+#resume button{width:220px;height:220px;border-radius:50%;border:12px solid #fff;background:#43A047;padding:44px;box-shadow:0 10px 0 rgba(0,0,0,.25);animation:pulse 1.2s ease-in-out infinite}
+#resume svg{width:100%;height:100%;display:block}
+#pics{overscroll-behavior:contain}
 @keyframes fall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 </style>
 </head>
@@ -90,6 +105,7 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
     <div class="topbar">
       <div class="title" id="title"></div>
       <div id="sizes"></div>
+      <button class="iconbtn lockbtn" id="lockHome" aria-label="full screen lock"></button>
       <button class="iconbtn snd" id="sndHome" aria-label="sound"></button>
     </div>
     <div id="pics"></div>
@@ -97,6 +113,7 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
   <div id="game" class="screen hidden">
     <button class="iconbtn" id="homeBtn" aria-label="home"></button>
     <button class="iconbtn snd" id="sndBtn" aria-label="sound"></button>
+    <button class="iconbtn lockbtn" id="lockGame" aria-label="full screen lock"></button>
     <div id="tray"></div>
     <div id="board"><div id="ghost"></div><div id="slots"></div></div>
     <div id="win" class="hidden">
@@ -109,6 +126,8 @@ button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
     <div id="confetti"></div>
   </div>
 </div>
+<div id="resume" class="hidden"><button id="resumeBtn" aria-label="play"></button></div>
+<div id="unlock" aria-label="grown-up unlock: hold 3 seconds"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="#fff"/><circle class="ring" cx="26" cy="26" r="22"/><rect x="17" y="24" width="18" height="14" rx="3" fill="#546E7A"/><path d="M20 24 V19 A6 6 0 0 1 32 19 V24" fill="none" stroke="#546E7A" stroke-width="3.5"/></svg></div>
 <script>
 (function(){
 "use strict";
@@ -459,7 +478,40 @@ function celebrate(){
 var rt=null;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){layout(false);},80);});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 document.addEventListener('dblclick',function(e){e.preventDefault();});
-window.__owen={start:startGame,state:function(){return G;},pics:PICS,grids:GRIDS,setGrid:function(i){gridIdx=i;renderSizes();}};
+/* ---------- full screen + kid lock ---------- */
+I.lockFs='<svg viewBox="0 0 48 48"><path d="M4 15 V4 H15 M33 4 H44 V15 M44 33 V44 H33 M15 44 H4 V33" fill="none" stroke="#E65100" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="22" width="18" height="14" rx="3" fill="#E65100"/><path d="M18.5 22 V18 A5.5 5.5 0 0 1 29.5 18 V22" fill="none" stroke="#E65100" stroke-width="3.5"/></svg>';
+$('lockHome').innerHTML=I.lockFs;$('lockGame').innerHTML=I.lockFs;$('resumeBtn').innerHTML=I.next;
+var locked=!!load('op_lock',false),guards=0,resumeEl=$('resume');
+function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
+function appFs(){try{return matchMedia('(display-mode: fullscreen)').matches;}catch(e){return false;}}
+function isFs(){return !!fsEl()||appFs();}
+function enterFs(){if(isFs())return;var d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen;if(!f)return;try{var r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(function(){});}catch(e){try{f.call(d);}catch(_){}}}
+function guard(){if(!locked||guards>=3)return;try{history.pushState({op:'lock',n:Date.now()},'');guards++;}catch(e){}}
+function setLocked(v){locked=v;save('op_lock',v);document.body.classList.toggle('locked',v);if(v)guard();else resumeEl.classList.add('hidden');}
+function lockNow(){unlock();enterFs();setLocked(true);sfx.pick();}
+$('lockHome').addEventListener('click',lockNow);$('lockGame').addEventListener('click',lockNow);
+// Back stays in the game: keep spare history entries while locked (re-armed on each tap, which counts as a user gesture)
+window.addEventListener('popstate',function(){if(!locked)return;guards=Math.max(0,guards-1);guard();});
+document.addEventListener('click',function(){if(locked)guard();},true);
+document.addEventListener('pointerup',function(){if(locked)guard();},true);
+function onFsChange(){if(locked&&!isFs())resumeEl.classList.remove('hidden');}
+document.addEventListener('fullscreenchange',onFsChange);document.addEventListener('webkitfullscreenchange',onFsChange);
+$('resumeBtn').addEventListener('click',function(e){e.stopPropagation();unlock();enterFs();resumeEl.classList.add('hidden');guard();});
+// grown-up unlock: press and hold the small corner lock for 3 seconds
+var ub=$('unlock'),hold=null;
+ub.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();try{ub.setPointerCapture(e.pointerId);}catch(_){}
+  ub.classList.add('holding');clearTimeout(hold);hold=setTimeout(function(){hold=null;ub.classList.remove('holding');setLocked(false);sfx.snap();},3000);});
+function cancelHold(){if(hold){clearTimeout(hold);hold=null;}ub.classList.remove('holding');}
+ub.addEventListener('pointerup',cancelHold);ub.addEventListener('pointercancel',cancelHold);ub.addEventListener('lostpointercapture',cancelHold);
+ub.addEventListener('click',function(e){e.stopPropagation();});
+// no long-press menus, selection, pinch zoom or pull-to-refresh
+document.addEventListener('contextmenu',function(e){e.preventDefault();});
+document.addEventListener('selectstart',function(e){e.preventDefault();});
+document.addEventListener('touchstart',function(e){if(e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',function(e){if(e.touches.length>1){e.preventDefault();return;}var t=e.target;if(!(t&&t.closest&&t.closest('#pics')))e.preventDefault();},{passive:false});
+document.addEventListener('keydown',function(e){if(locked&&(e.ctrlKey||e.metaKey)&&/^[=+\-0]$/.test(e.key))e.preventDefault();});
+if(locked){document.body.classList.add('locked');if(!isFs())resumeEl.classList.remove('hidden');}
+window.__owen={isLocked:function(){return locked;},isFs:isFs,start:startGame,state:function(){return G;},pics:PICS,grids:GRIDS,setGrid:function(i){gridIdx=i;renderSizes();}};
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 })();
 </script>
