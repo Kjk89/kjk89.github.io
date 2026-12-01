@@ -32,7 +32,7 @@ Every scene shares a few taps that work together with the vehicle:
 ## Vehicles and props
 Swipe or use the arrows to move between vehicles. Each one has props that go with it:
 
-- **Fire truck** — hose and hydrant put out a house fire (the family cheers); ladder rescues a cat; lights, siren, and doors
+- **Fire truck** (v4, many more taps + three little stories; see below)
 - **Ambulance** — stretcher, teddy with a bandage, drive to the hospital
 - **Police car** — lights make a speeder pull over, a lost puppy goes home, traffic light
 - **Tow truck** — hooks a broken car and tows it
@@ -40,3 +40,17 @@ Swipe or use the arrows to move between vehicles. Each one has props that go wit
 
 ## Cache
 The current cache name is in sw.js (`mason-vehicles-vN`). ship.sh bumps it on every publish. The worker also caches `kit/lock.js` and `kit/lock.css`.
+
+## Fire truck scene (v4)
+Things to tap, each with a small animation and a code-made sound: hydrant, hose, the burning window, house walls (knock + chimney puffs), chimney (smoke puffs), left window (someone peeks and waves), front door (knock knock, someone says hi), two flower beds (flowers bounce, a bee buzzes), butterfly (loop-de-loop), squirrel (runs up the tree), mailbox (flag up, a love letter flies out), puddle (splash), two traffic cones (wobble), firefighter, dalmatian, cat, truck bell (ding), three equipment lockers (shutter rolls up: helmet, axe, extinguisher), all three wheels (engine revs), lights + siren, cab door, ladder, truck body (drives). Tapping empty scenery makes a sparkle (a short swipe still changes vehicles).
+
+Stories (any order where it makes sense, no way to fail):
+1. Put out the fire: hydrant (hose line rolls out to the truck) -> hose (water sprays and keeps flowing) -> tap the fire 3 times (it shrinks each time; hose/house taps also count) -> fire out, family comes out and cheers, firefighter and dog jump. Tapping the hose first connects the hydrant for you. Tapping the window again after 4 s relights it to play again.
+2. Rescue the kitty: ladder (telescopes up to the cat) -> cat (climbs down the ladder into the firefighter's arms) -> tap the cat to make it purr; after 3 purrs it scampers back up the tree. Tapping the ladder again also brings the cat down.
+3. All aboard: firefighter and dog hop into the cab (either order) -> ring the bell (or tap the truck) -> lights and siren, the truck drives off and comes back, they hop out.
+
+Hints: after about 4.5 s with no taps, a pulsing yellow ring and bouncing arrow point at the next step of the story the child was in (else the fire, then the cat, then all aboard). An out-of-order tap (fire before water, cat before ladder, bell before everyone is aboard) shows the hint sooner.
+
+Test hooks: `__mason.chain()` returns the story state; `__mason.hint()` returns the id the hint points at. Extra fire checks (every tappable reachable by real touch, all three stories, idle hints, 7 s multi-finger mash, tablet sizes both orientations, Silk UA) live outside the repo in the box test folder `mason-vehicles-test/fire-chains.js`.
+
+Shared fixes in v4: confetti bursts and flying birds now animate from where they are (before, a CSS animation overrode their position).
