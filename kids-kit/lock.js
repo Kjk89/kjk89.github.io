@@ -1,0 +1,1 @@
+$file:/workspace/kjk89.github.io/kids-kit/lock.js

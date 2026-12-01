@@ -1,0 +1,14 @@
+{
+  "name": "kids-kit-tests",
+  "private": true,
+  "description": "Smoke and full tests for Owen's Puzzles and Mason's Vehicles",
+  "scripts": {
+    "smoke:owen": "node run.js owen-puzzles smoke",
+    "smoke:mason": "node run.js mason-vehicles smoke",
+    "full:owen": "node run.js owen-puzzles full",
+    "full:mason": "node run.js mason-vehicles full"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

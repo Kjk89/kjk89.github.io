@@ -1,0 +1,4 @@
+kids-kit/tests/node_modules/
+kids-kit/tests/shots/
+**/screenshots/
+**/.DS_Store
