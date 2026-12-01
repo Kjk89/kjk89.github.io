@@ -33,7 +33,7 @@ Every scene shares a few taps that work together with the vehicle:
 Swipe or use the arrows to move between vehicles. Each one has props that go with it:
 
 - **Fire truck** (v4, many more taps + three little stories; see below)
-- **Ambulance** — stretcher, teddy with a bandage, drive to the hospital
+- **Ambulance** (v5, many more taps + three little stories; see below)
 - **Police car** — lights make a speeder pull over, a lost puppy goes home, traffic light
 - **Tow truck** — hooks a broken car and tows it
 - **Garbage truck** — bins lift and tip
@@ -54,3 +54,14 @@ Hints: after about 4.5 s with no taps, a pulsing yellow ring and bouncing arrow 
 Test hooks: `__mason.chain()` returns the story state; `__mason.hint()` returns the id the hint points at. Extra fire checks (every tappable reachable by real touch, all three stories, idle hints, 7 s multi-finger mash, tablet sizes both orientations, Silk UA) live outside the repo in the box test folder `mason-vehicles-test/fire-chains.js`.
 
 Shared fixes in v4: confetti bursts and flying birds now animate from where they are (before, a CSS animation overrode their position).
+
+## Ambulance scene (v5)
+Things to tap: teddy (cries, with tears), rear doors, stretcher, ambulance body, lights + siren, side door, both wheels (engine revs), all 12 hospital windows (a friend pops up and waves), hospital sliding doors (ding-dong), red cross sign (bounces), helipad (lights blink), helicopter, the bandaged teddy at the hospital door, paramedic (waves), doctor bag, kid on the bench, wheelchair (rolls and squeaks), balloons (one floats up and comes back), two flower beds with a bee, puddle, two cones, plus the shared sun, clouds, birds and streetlight. Tapping empty scenery sparkles.
+
+Stories (any sensible order, no way to fail):
+1. Teddy's boo-boo: rear doors (they open and the stretcher rolls out) -> teddy (hops on, the stretcher rolls in, the doors close) -> ambulance body, lights or the hospital (lights and siren, it drives to the hospital) -> the hospital doors slide open and teddy comes out with a bandage, happy. Tapping the stretcher also opens the doors. Tap the happy teddy 3 times and he goes back to play again.
+2. Checkup: doctor bag (or paramedic) opens -> tap the kid 3 times: listen to the heart (heartbeat + heart), bandage on the knee (the kid smiles), lollipop (cheer). Tapping the bag again afterwards resets it.
+3. Helicopter: helicopter or helipad (it flies to the roof and lands) -> helicopter (the rotor stops, a doctor waves) -> helicopter (takes off, flies away and comes back to hover).
+
+Hints work like the fire scene: after about 4.5 s, the next step of the current story glows (else teddy, then checkup, then helicopter).
+Extra checks: box test folder `mason-vehicles-test/amb-chains.js` (same coverage as the fire checks).
