@@ -106,12 +106,12 @@ svg.hosp-open #hospital-door{transform:rotate(-70deg)}
 svg.teddy-hosp #teddy-hosp{opacity:1}
 svg.teddy-hosp #teddy{opacity:0}
 #speeder-move{transition:transform 1s ease}
-svg.pulled-over #speeder-move{transform:translate(-20px,70px) rotate(10deg)}
+svg.pulled-over #speeder-move{transform:translate(0,-4px) rotate(-2deg)}
 #speeder .zoom{animation:cruise 1.2s linear infinite}
 svg.pulled-over #speeder .zoom{animation:none}
 @keyframes cruise{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,0)}}
 #puppy-move{transition:transform 1.1s ease-in-out}
-svg.puppy-home #puppy-move{transform:translate(540px,-50px)}
+svg.puppy-home #puppy-move{transform:translate(360px,-10px)}
 #kid{opacity:0;transition:opacity .4s .5s}
 svg.puppy-home #kid{opacity:1}
 #boom-arm{transform-origin:20px 20px;transition:transform .8s ease}
@@ -209,6 +209,22 @@ svg.ff-aboard .rider-ff,svg.dog-aboard .rider-dog{opacity:1;pointer-events:auto}
 .rise{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rise 1.2s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-120px) scale(1.3)}}
 #hint{pointer-events:none}
+/* police scene v6 */
+#puppy{transition:opacity .3s}svg.pup-aboard #puppy{opacity:0;pointer-events:none}
+.rider-pup{opacity:0;transition:opacity .3s}svg.pup-aboard .rider-pup{opacity:1}
+svg.tl-stop #speeder .zoom{animation-play-state:paused}
+.spd-star{opacity:0;transition:opacity .3s}svg.got-star .spd-star{opacity:1}
+svg.pulled-over .spd-smile{d:path("M208 58 Q230 46 252 58")}svg.got-star .spd-smile{d:path("M206 48 Q230 66 254 48")}
+#manhole .lid2{transform-box:fill-box;transform-origin:0% 50%}
+#manhole.pop .lid2{animation:lidpop 1.5s ease}
+@keyframes lidpop{0%,100%{transform:none}20%,80%{transform:translate(-34px,-26px) rotate(-25deg)}}
+#manhole .mouse{opacity:0}#manhole.pop .mouse{animation:mouse 1.5s ease}
+@keyframes mouse{0%,100%{opacity:0;transform:translateY(8px)}25%,75%{opacity:1;transform:translateY(-14px)}}
+#hotballoon.up .hb-in{animation:hbup 2.3s ease-in-out}
+@keyframes hbup{0%,100%{transform:translate(0,0)}50%{transform:translate(50px,-120px)}}
+#stopsign.spin>.in{animation:spin .8s ease}
+#badge.bump>.in{animation:bump .45s ease}
+
 /* ambulance scene v5 */
 svg.teddy-on #teddy,svg.teddy-gone #teddy{opacity:0;pointer-events:none}
 #teddy{transition:opacity .3s}
@@ -439,7 +455,7 @@ function vAmb(){
 }
 function vPolice(){
   var s='<g id="v-move" style="--dx:90px">';
-  s+='<g data-act="body">';
+  s+='<g id="pol-body" data-act="body">';
   s+='<path d="M20 200 L30 150 Q40 110 90 110 L160 110 L200 70 L380 70 L430 110 L520 110 Q560 110 570 150 L580 200 Z" fill="#ECEFF1"/>';
   s+='<path d="M200 110 L210 78 L370 78 L390 110 Z" fill="#90CAF9"/>';
   s+='<path d="M90 110 L160 110 L180 150 L40 150 Q40 110 90 110 Z" fill="#1565C0"/>';
@@ -449,8 +465,10 @@ function vPolice(){
   s+='<g id="door-l" data-act="doors"><rect x="200" y="110" width="80" height="70" rx="4" fill="#E0E0E0" opacity=".01"/>'+ /* invisible oversized - real door: */
   '<rect x="210" y="112" width="86" height="72" rx="6" fill="#F5F5F5"/><rect x="220" y="120" width="50" height="28" rx="4" fill="#90CAF9"/><circle cx="286" cy="160" r="5" fill="#90A4AE" stroke="#37474F" stroke-width="3"/></g>';
   s+='<g id="person" transform="translate(170 145)"><circle cx="0" cy="-16" r="15" fill="#FFCC80" '+OL2+'/><path d="M-18 0 Q0 6 18 0 V38 H-18 Z" fill="#1565C0" '+OL2+'/><rect x="-16" y="8" width="32" height="8" fill="#FFD54F"/></g>';
-  s+='<g data-act="lights" transform="translate(250 48)">'+hit(-20,-16,160,50)+'<rect x="0" y="0" width="140" height="24" rx="7" fill="#37474F"/><rect class="light-a" x="8" y="4" width="52" height="16" rx="4" fill="#F44336"/><rect class="light-b" x="80" y="4" width="52" height="16" rx="4" fill="#42A5F5"/></g>';
-  s+=wheel(130,214,44)+wheel(450,214,44);
+  s+='<g class="rider-pup" '+OL2+'><circle cx="340" cy="96" r="12" fill="#BCAAA4"/><path d="M330 90 L326 78 L338 88Z M348 88 L356 78 L352 92Z" fill="#BCAAA4"/><circle cx="337" cy="95" r="1.8" fill="#5D4037" stroke="none"/><circle cx="344" cy="95" r="1.8" fill="#5D4037" stroke="none"/><ellipse cx="340" cy="101" rx="3.5" ry="2.2" fill="#EF9A9A" stroke="none"/></g>';
+  s+='<g id="badge" data-act="badge" transform="translate(470 132)">'+hit(-30,-26,60,52)+'<g class="in" style="transform-origin:50% 50%">'+star(0,0,18,'#FFD54F')+'</g></g>';
+  s+='<g id="pol-lights" data-act="lights" transform="translate(250 48)">'+hit(-20,-16,160,50)+'<rect x="0" y="0" width="140" height="24" rx="7" fill="#37474F"/><rect class="light-a" x="8" y="4" width="52" height="16" rx="4" fill="#F44336"/><rect class="light-b" x="80" y="4" width="52" height="16" rx="4" fill="#42A5F5"/></g>';
+  [[130,214],[450,214]].forEach(function(w){s+='<g data-act="wheels">'+hit(w[0]-50,w[1]-50,100,100)+wheel(w[0],w[1],44)+'</g>';});
   s+='</g>';
   return s;
 }
@@ -584,20 +602,22 @@ function teddyInner(happy){return '<g '+OL2+'><ellipse cx="0" cy="22" rx="22" ry
 function teddyArt(){return '<g id="teddy" data-act="teddy" transform="translate(380 600)"><g id="teddy-move" class="in">'+teddyInner(false)+'<g class="tears"><ellipse cx="-7" cy="5" rx="3" ry="5" fill="#4FC3F7"/><ellipse cx="8" cy="5" rx="3" ry="5" fill="#4FC3F7"/></g>'+hit(-44,-44,88,108)+'</g></g>';}
 
 function speederArt(){
-  var s='<g id="speeder" data-act="speeder" transform="translate(980 530)"><g id="speeder-move">';
-  s+='<g class="zoom" '+OL+'>';
+  var s='<g id="speeder" data-act="speeder" transform="translate(950 750)"><g id="speeder-move">';
+  s+='<g class="zoom" '+OL+'>'+hit(-10,-20,450,170);
   s+='<path d="M10 110 L20 70 Q30 40 80 40 L140 40 L180 10 L300 10 L350 50 L390 50 L410 80 L420 110 Z" fill="#7E57C2"/>';
   s+='<path d="M180 50 L190 20 L290 20 L320 50 Z" fill="#CE93D8"/>';
   s+='<circle cx="110" cy="114" r="24" fill="#263238"/><circle cx="110" cy="114" r="12" fill="#CFD8DC"/>';
   s+='<circle cx="330" cy="114" r="24" fill="#263238"/><circle cx="330" cy="114" r="12" fill="#CFD8DC"/>';
   s+='<circle cx="210" cy="36" r="6" fill="#5D4037" stroke="none"/><circle cx="250" cy="36" r="6" fill="#5D4037" stroke="none"/>';
   s+='<path class="spd-smile" d="M208 50 Q230 62 252 50" fill="none" stroke="#5D4037" stroke-width="4"/>';
+  s+='<g class="spd-star" transform="translate(370 66)">'+star(0,0,22,'#FFD54F')+'</g>';
   s+='</g></g></g>';return s;}
 function trafficArt(){return '<g id="traffic" data-act="traffic" transform="translate(860 300)" '+OL+'>'+hit(-40,-20,80,280)+'<rect x="-8" y="80" width="16" height="200" fill="#616161"/><rect x="-28" y="0" width="56" height="150" rx="10" fill="#37474F"/><circle id="tl-red" cx="0" cy="30" r="16" fill="#F44336"/><circle id="tl-yel" cx="0" cy="74" r="16" fill="#FFEB3B"/><circle id="tl-grn" cx="0" cy="118" r="16" fill="#66BB6A"/></g>';}
-function puppyArt(){return '<g id="puppy" data-act="puppy" transform="translate(820 620)"><g id="puppy-move" '+OL2+'><ellipse cx="16" cy="16" rx="22" ry="14" fill="#BCAAA4"/><circle cx="0" cy="0" r="14" fill="#BCAAA4"/><path d="M-10 -6 L-16 -22 L0 -8 Z M8 -6 L18 -22 L12 -4 Z" fill="#BCAAA4"/><circle cx="-4" cy="-2" r="2" fill="#5D4037" stroke="none"/><circle cx="5" cy="-2" r="2" fill="#5D4037" stroke="none"/><path d="M22 10 Q40 0 36 22" fill="none" stroke="#BCAAA4" stroke-width="6"/><ellipse cx="0" cy="6" rx="5" ry="3" fill="#EF9A9A" stroke="none"/></g></g>';}
+function puppyArt(){return '<g id="puppy" data-act="puppy" transform="translate(960 620)"><g id="puppy-move" '+OL2+'><g class="in">'+hit(-36,-36,90,70)+'<ellipse cx="16" cy="16" rx="22" ry="14" fill="#BCAAA4"/><circle cx="0" cy="0" r="14" fill="#BCAAA4"/><path d="M-10 -6 L-16 -22 L0 -8 Z M8 -6 L18 -22 L12 -4 Z" fill="#BCAAA4"/><circle cx="-4" cy="-2" r="2" fill="#5D4037" stroke="none"/><circle cx="5" cy="-2" r="2" fill="#5D4037" stroke="none"/><path d="M22 10 Q40 0 36 22" fill="none" stroke="#BCAAA4" stroke-width="6"/><ellipse cx="0" cy="6" rx="5" ry="3" fill="#EF9A9A" stroke="none"/></g></g></g>';}
 function puppyHome(){var s='<g id="puppy-house" transform="translate(1280 360)" '+OL+'>';
-  s+='<polygon points="0,80 80,10 160,80" fill="#A1887F"/><rect x="16" y="80" width="128" height="150" fill="#FFCC80"/><rect x="60" y="140" width="40" height="90" fill="#6D4C41"/>';
-  s+='<rect class="win-pane" x="30" y="100" width="36" height="30" rx="4" fill="#B3E5FC"/>';
+  s+='<polygon points="0,80 80,10 160,80" fill="#A1887F"/><rect x="16" y="80" width="128" height="150" fill="#FFCC80"/>';
+  s+='<g id="hdoor" data-act="housedoor">'+hit(48,130,64,100)+'<rect x="60" y="140" width="40" height="90" fill="#FFE082"/><g class="hello" stroke="none"><circle cx="80" cy="170" r="10" fill="#FFCC80"/><circle cx="76" cy="168" r="1.8" fill="#5D4037"/><circle cx="84" cy="168" r="1.8" fill="#5D4037"/><path d="M76 174 Q80 178 84 174" fill="none" stroke="#5D4037" stroke-width="2"/></g><g class="door-in"><rect x="60" y="140" width="40" height="90" fill="#6D4C41"/><circle cx="92" cy="188" r="4" fill="#FFD54F"/></g></g>';
+  s+='<g id="hwin0" class="hwin" data-act="hwin0">'+hit(22,92,52,46)+'<rect class="win-pane hpane" x="30" y="100" width="36" height="30" rx="4" fill="#B3E5FC"/><g class="face" stroke="none"><circle cx="48" cy="118" r="8" fill="#FFCC80"/><path d="M40 116 Q48 104 56 116Z" fill="#E65100"/><circle cx="45" cy="118" r="1.5" fill="#37474F"/><circle cx="51" cy="118" r="1.5" fill="#37474F"/></g><rect x="30" y="100" width="36" height="30" rx="4" fill="none"/></g>';
   s+='<g id="kid" transform="translate(80 200)"><circle cx="0" cy="-18" r="14" fill="#FFCC80"/><path d="M-16 0 Q0 6 16 0 V36 H-16 Z" fill="#26A69A"/><path d="M-8 6 Q0 16 8 6" fill="none" stroke="#5D4037" stroke-width="3"/></g>';
   s+='</g>';return s;}
 
@@ -650,8 +670,21 @@ function heliArt(){return '<g id="heli" data-act="heli" transform="translate(900
 function sceneAmb(){
   return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(80,420)+hospitalArt()+flowerBed(1150,'flowers1')+flowerBed(1392,'flowers2')+wheelchairArt()+balloonsArt()+benchKidArt()+medicArt()+bagArt()+puddleArt()+coneArt(1120,'cone1')+coneArt(1230,'cone2')+teddyArt()+'<g id="v-root" transform="translate(420 500)">'+vAmb()+'</g>'+heliArt()+beeArt(1180,520)+'</svg>';
 }
+function officerArt(){return '<g id="officer" data-act="officer" transform="translate(700 560)">'+hit(-44,-100,88,186)+'<g class="in" '+OL2+'>'+
+  '<rect x="-20" y="58" width="17" height="22" rx="4" fill="#263238"/><rect x="3" y="58" width="17" height="22" rx="4" fill="#263238"/><rect x="-19" y="22" width="38" height="40" fill="#283593"/>'+
+  '<path d="M-26 -18 Q0 -28 26 -18 L28 30 H-28 Z" fill="#3949AB"/><path d="M-10 -6 L0 -14 L10 -6 L6 6 H-6Z" fill="#FFD54F" stroke-width="2.5"/><rect x="-28" y="20" width="56" height="7" fill="#212121" stroke="none"/>'+
+  '<rect x="-38" y="-14" width="12" height="36" rx="6" fill="#3949AB"/><g class="ff-arm"><rect x="26" y="-48" width="12" height="36" rx="6" fill="#3949AB"/><circle cx="32" cy="-50" r="7.5" fill="#FFCC80"/></g>'+
+  '<circle cx="0" cy="-38" r="17" fill="#FFCC80"/><circle cx="-6" cy="-39" r="2.4" fill="#37474F" stroke="none"/><circle cx="6" cy="-39" r="2.4" fill="#37474F" stroke="none"/><path d="M-6 -30 Q0 -24 6 -30" fill="none" stroke-width="2.5"/>'+
+  '<path d="M-20 -48 Q0 -66 20 -48 Z" fill="#283593"/><rect x="-24" y="-50" width="48" height="7" rx="3" fill="#1A237E"/><circle cx="0" cy="-56" r="4" fill="#FFD54F" stroke-width="2"/></g></g>';}
+function crosswalkArt(){var s='<g id="crosswalk" pointer-events="none">';for(var y=656;y<880;y+=36)s+='<rect x="760" y="'+y+'" width="90" height="18" fill="#FAFAFA" opacity=".9"/>';return s+'</g>';}
+function pondArt(){return '<g id="pond" data-act="pond" transform="translate(800 612)" '+OL2+'>'+hit(-80,-24,160,44)+'<ellipse rx="66" ry="13" fill="#4FC3F7" stroke="#0288D1"/><ellipse cx="-20" cy="-3" rx="20" ry="4" fill="#B3E5FC" stroke="none"/></g>';}
+function duckArt(i,sc){return '<g id="duck'+i+'" transform="translate(0 0)"><g class="dk-in" transform="scale('+sc+')" '+OL2+'>'+hit(-26,-34,52,58)+'<ellipse cx="0" cy="6" rx="18" ry="12" fill="#FFEB3B"/><circle cx="10" cy="-10" r="10" fill="#FFEB3B"/><path d="M18 -10 L28 -7 L18 -4Z" fill="#FF9800" stroke-width="2"/><circle cx="12" cy="-12" r="2" fill="#37474F" stroke="none"/><path d="M-8 2 Q0 -4 6 4" fill="none" stroke-width="2.5"/><path d="M-4 18 V22 M6 18 V22" stroke="#FF9800" stroke-width="3"/></g></g>';}
+function ducksArt(){return '<g id="ducks" data-act="ducks">'+duckArt(0,1.25)+duckArt(1,.85)+duckArt(2,.85)+'</g>';}
+function manholeArt(){return '<g id="manhole" data-act="manhole" transform="translate(570 836)" '+OL2+'>'+hit(-70,-70,140,100)+'<ellipse rx="44" ry="13" fill="#37474F"/><g class="mouse" stroke-width="2.5"><ellipse cx="0" cy="-6" rx="11" ry="9" fill="#BDBDBD"/><circle cx="-8" cy="-14" r="6" fill="#BDBDBD"/><circle cx="8" cy="-14" r="6" fill="#BDBDBD"/><circle cx="-3" cy="-7" r="1.6" fill="#37474F" stroke="none"/><circle cx="3" cy="-7" r="1.6" fill="#37474F" stroke="none"/><circle cx="0" cy="-2" r="2" fill="#F48FB1" stroke="none"/></g><g class="lid2"><ellipse rx="44" ry="13" fill="#78909C"/><path d="M-26 -2 H26 M-20 4 H20" stroke="#546E7A" stroke-width="3"/></g></g>';}
+function hotBalloonArt(){return '<g id="hotballoon" data-act="hotballoon" transform="translate(640 300)" '+OL2+'>'+hit(-60,-66,120,140)+'<g class="hb-in"><path d="M-20 44 L-14 62 M20 44 L14 62" stroke-width="3"/><rect x="-16" y="60" width="32" height="20" rx="4" fill="#8D6E63"/><circle cx="0" cy="0" r="50" fill="#EF5350"/><path d="M0 -50 Q-26 0 -16 46 M0 -50 Q26 0 16 46" fill="none" stroke-width="3"/><path d="M-30 -40 Q-50 0 -22 42 L-16 46 Q-26 0 0 -50Z" fill="#FFEB3B" stroke="none"/><path d="M30 -40 Q50 0 22 42 L16 46 Q26 0 0 -50Z" fill="#42A5F5" stroke="none"/><circle r="50" fill="none"/></g></g>';}
+function stopSignArt(){return '<g id="stopsign" data-act="stopsign" transform="translate(1000 470)" '+OL2+'>'+hit(-40,-44,80,170)+'<rect x="-5" y="20" width="10" height="100" fill="#90A4AE"/><g class="in" style="transform-origin:50% 50%"><polygon points="-14,-34 14,-34 34,-14 34,14 14,34 -14,34 -34,14 -34,-14" fill="#E53935"/><polygon points="-10,-26 10,-26 26,-10 26,10 10,26 -10,26 -26,10 -26,-10" fill="none" stroke="#fff" stroke-width="3"/><rect x="-16" y="-4" width="32" height="8" rx="3" fill="#fff" stroke="none"/></g></g>';}
 function scenePolice(){
-  return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(700,420)+trafficArt()+speederArt()+puppyArt()+puppyHome()+'<g id="v-root" transform="translate(80 500)">'+vPolice()+'</g></svg>';
+  return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(40,420)+crosswalkArt()+hotBalloonArt()+butterflyArt()+tree(1180,340)+trafficArt()+stopSignArt()+puppyHome()+flowerBed(1440,'flowers1')+pondArt()+officerArt()+puddleArt()+manholeArt()+coneArt(1470,'cone1')+coneArt(1560,'cone2')+speederArt()+puppyArt()+'<g id="v-root" transform="translate(80 500)">'+vPolice()+'</g>'+ducksArt()+beeArt(1470,520)+'</svg>';
 }
 function sceneTow(){
   return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(1500,420)+tree(700,340,'tree')+brokenArt()+'<g id="v-root" transform="translate(80 500)">'+vTow()+'</g></svg>';
@@ -830,8 +863,8 @@ function hintTarget(c){if(!F)return null;
 function scheduleHint(ms){clearTimeout(hintT);hintT=setTimeout(showHint,ms||4500);}
 function hideHint(){var h=$('hint');if(h&&h.parentNode)h.parentNode.removeChild(h);}
 function showHint(){hideHint();if(!F||screen!=='play'||F.away||F.catBusy||F.ladBusy||F.busy)return;
-  var amb=cur().id==='ambulance';if(!amb&&cur().id!=='fire')return;
-  var order=amb?[F.last,'teddy','checkup','heli']:[F.last,'fire','cat','ride'],tg=amb?ambHintTarget:hintTarget,id=null;for(var i=0;i<order.length&&!id;i++)id=tg(order[i]);if(!id)return;
+  var sid=cur().id,amb=sid==='ambulance',pol=sid==='police';if(!amb&&!pol&&sid!=='fire')return;
+  var order=pol?[F.last,'puppy','speeder','ducks']:amb?[F.last,'teddy','checkup','heli']:[F.last,'fire','cat','ride'],tg=pol?polHintTarget:amb?ambHintTarget:hintTarget,id=null;for(var i=0;i<order.length&&!id;i++)id=tg(order[i]);if(!id)return;
   var el=$(id),c=el&&centerOf(el),s=svgEl();if(!c||!s)return;var r=Math.max(64,Math.min(130,Math.max(c.w,c.h)/2+16));
   var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('id','hint');g.setAttribute('data-for',id);g.setAttribute('transform','translate('+c.x.toFixed(0)+' '+c.y.toFixed(0)+')');
   g.innerHTML='<g class="hring"><circle r="'+r+'" fill="#FFF59D" opacity=".28"/><circle r="'+r+'" fill="none" stroke="#FFEB3B" stroke-width="14"/><circle r="'+(r+10)+'" fill="none" stroke="#FFF" stroke-width="4" opacity=".8"/></g>'+
@@ -904,6 +937,71 @@ function ambAct(act){
   return false;
 }
 
+/* ---------- police scene v6: more taps + three little stories ---------- */
+var DUCK_WAIT=[[780,858],[812,866],[840,872]],DUCK_POND=[[770,604],[804,610],[834,612]];
+function polInit(){F={scene:'pol',last:'puppy',pup:'lost',doors:false,pbusy:false,php:0,spd:'cruise',sbusy:false,dk:'wait',dbusy:false,dkt:0,busy:false,done:{puppy:false,speeder:false,ducks:false}};
+  for(var i=0;i<3;i++)duckAt(i,DUCK_WAIT[i][0],DUCK_WAIT[i][1]);scheduleHint();}
+function pupd(){F.busy=F.pbusy||F.sbusy||F.dbusy;}
+function duckAt(i,x,y){var d=$('duck'+i);if(d)d.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');}
+function spdAt(dx){var s=$('speeder');if(s)s.setAttribute('transform','translate('+(950+dx).toFixed(1)+' 750)');}
+/* story 1: lost puppy -> open the police car door -> puppy hops in -> drive to the puppy's house -> puppy runs to the kid */
+function pDoors(){if(F.pbusy)return;F.doors=!F.doors;setFlag('doors-open',F.doors);sfx.door();if(F.doors&&F.pup==='lost')scheduleHint(1600);}
+function pBoard(){if(F.pup!=='lost'||F.pbusy)return;if(!F.doors){F.doors=true;setFlag('doors-open',true);sfx.door();later(pBoard,600);return;}
+  F.pbusy=true;pupd();F.last='puppy';sfx.yip();replay($('puppy'),'bump',400);later(function(){setFlag('pup-aboard',true);F.pup='aboard';sfx.door();},450);
+  later(function(){F.doors=false;setFlag('doors-open',false);F.pbusy=false;pupd();scheduleHint(1800);},1000);}
+function pTrip(){if(F.pup!=='aboard'||F.pbusy)return;F.pbusy=true;pupd();F.pup='trip';F.last='puppy';setFlag('lights-on',true);startSiren();sfx.honk();
+  ambDrive(0,640,2200,function(){stopSiren();setFlag('lights-on',false);setFlag('puppy-home',true);sfx.honk();
+    later(function(){setFlag('pup-aboard',false);sfx.yip();sfx.cheer();hearts(1340,540);burst(1340,560);},1200);
+    later(function(){ambDrive(640,0,1900,function(){F.pup='home';F.done.puppy=true;F.php=0;F.pbusy=false;pupd();});},2400);});}
+function pReset(){setFlag('puppy-home',false);F.pup='lost';sfx.yip();}
+/* story 2: speeder -> lights and siren, it pulls over -> tap it: a gold star for slowing down -> tap it: drives off slowly and comes back */
+function sPull(){if(F.spd!=='cruise'||F.sbusy)return;F.spd='stopped';F.last='speeder';setFlag('lights-on',true);startSiren();setFlag('pulled-over',true);sfx.honk();burst(1160,760);later(function(){stopSiren();},1800);}
+function sStar(){if(F.spd!=='stopped'||F.sbusy)return;F.spd='star';F.last='speeder';setFlag('got-star',true);stopSiren();setFlag('lights-on',false);sfx.ding();sfx.cheer();burst(1160,760);hearts(1160,740,2);var o=$('officer');if(o)replay(o,'wave',1600);}
+function sLeave(){if(F.spd!=='star'||F.sbusy)return;F.sbusy=true;pupd();F.spd='leaving';F.last='speeder';sfx.honk();setFlag('pulled-over',false);
+  tween(2600,function(e){spdAt(700*e);},function(){setFlag('got-star',false);spdAt(-1150);tween(2600,function(e){spdAt(-1150+1150*e);},function(){F.spd='cruise';F.done.speeder=true;F.sbusy=false;pupd();});});}
+/* story 3: duck family -> traffic light to red -> ducks waddle across the crosswalk -> splash in the pond */
+function dRed(){['tl-stop','tl-slow','tl-go'].forEach(function(c){setFlag(c,c==='tl-stop');});sfx.click();}
+function dCross(){if(F.dk!=='wait'||F.dbusy)return;F.dbusy=true;pupd();F.dk='crossing';F.last='ducks';
+  var n=0,q=function(){if(F&&F.dk==='crossing'&&n++<5){tone(520,0,.12,'sawtooth',.06,380);later(q,450);}};q();
+  tween(3000,function(e,k){for(var i=0;i<3;i++){var t=Math.max(0,Math.min(1,k*1.25-i*.12)),w=Math.sin(t*Math.PI*10)*4;duckAt(i,DUCK_WAIT[i][0]+(DUCK_POND[i][0]-DUCK_WAIT[i][0])*t+w,DUCK_WAIT[i][1]+(DUCK_POND[i][1]-DUCK_WAIT[i][1])*t);}},
+    function(){for(var i=0;i<3;i++)duckAt(i,DUCK_POND[i][0],DUCK_POND[i][1]);F.dk='pond';F.done.ducks=true;F.dkt=0;F.dbusy=false;pupd();sfx.splash();sfx.cheer();hearts(800,570);var o=$('officer');if(o)replay(o,'wave',1600);});}
+function dHome(){for(var i=0;i<3;i++)duckAt(i,DUCK_WAIT[i][0],DUCK_WAIT[i][1]);F.dk='wait';['tl-stop','tl-slow','tl-go'].forEach(function(c){setFlag(c,c==='tl-go');});sfx.whee();}
+function polHintTarget(c){if(!F)return null;
+  if(c==='puppy'){if(F.pup==='trip'||F.pup==='home')return null;if(F.pup==='aboard')return 'pol-body';if(F.done.puppy&&!F.doors)return null;return F.doors?'puppy':'door-l';}
+  if(c==='speeder'){if(F.spd==='leaving')return null;if(F.spd==='cruise')return F.done.speeder?null:'pol-lights';return 'speeder';}
+  if(c==='ducks'){if(F.dk!=='wait')return null;if(F.done.ducks)return null;return has('tl-stop')?'ducks':'traffic';}
+  return null;}
+function polAct(act){
+  if(!F)polInit();
+  hideHint();scheduleHint();
+  if(act.indexOf('hwin')===0){replay($(act),'on',2000);sfx.hi();return true;}
+  switch(act){
+  case 'puppy':F.last='puppy';if(F.pbusy){sfx.yip();return true;}if(F.pup==='lost'){if(F.doors){pBoard();return true;}sfx.yip();tone(700,.2,.4,'sine',.06,450);replay($('puppy'),'wig',600);fx(1000,560,'<g class="pop" style="--dx:10px;--dy:-40px"><circle r="26" fill="#fff" stroke="#90A4AE" stroke-width="3"/><path d="M-12 8 V-2 L0 -12 L12 -2 V8Z" fill="#FFCC80" stroke="#6D4C41" stroke-width="3"/></g>',900);scheduleHint(1500);return true;}
+    if(F.pup==='home'){sfx.yip();hearts(1340,540,2);if(++F.php>=3){F.php=0;later(pReset,600);}return true;}sfx.yip();return true;
+  case 'doors':F.last='puppy';if(F.pbusy)return true;if(F.pup==='lost'&&F.doors){sfx.click();scheduleHint(1200);return true;}pDoors();return true;
+  case 'body':if(F.pbusy)return true;if(F.pup==='aboard'){pTrip();return true;}drive();return true;
+  case 'lights':F.last='speeder';if(F.pbusy)return true;if(F.spd==='cruise'&&!F.sbusy){sPull();return true;}var on=!has('lights-on');setFlag('lights-on',on);if(on)startSiren();else stopSiren();return true;
+  case 'speeder':F.last='speeder';if(F.sbusy){sfx.honk();return true;}if(F.spd==='cruise'){sPull();return true;}if(F.spd==='stopped'){sStar();return true;}if(F.spd==='star'){sLeave();return true;}return true;
+  case 'officer':replay($('officer'),'wave',1600);tone(2200,0,.08,'square',.05);tone(2400,.1,.25,'square',.05);if(F.spd==='stopped'&&!F.sbusy){later(sStar,400);return true;}if(F.dk==='wait'&&!has('tl-stop')){later(dRed,300);}return true;
+  case 'traffic':F.last='ducks';cycleLight();if(has('tl-stop')&&F.dk==='wait')scheduleHint(1500);return true;
+  case 'ducks':F.last='ducks';if(F.dbusy){tone(520,0,.12,'sawtooth',.06,380);return true;}
+    if(F.dk==='wait'){if(has('tl-stop')){dCross();return true;}tone(520,0,.12,'sawtooth',.06,380);tone(520,.18,.12,'sawtooth',.06,380);F.dkt++;if(F.dkt>=2){F.dkt=0;replay($('officer'),'wave',1200);later(dRed,500);}scheduleHint(1500);return true;}
+    tone(520,0,.12,'sawtooth',.06,380);sfx.splash();hearts(800,570,2);if(++F.dkt>=3){F.dkt=0;later(dHome,600);}return true;
+  case 'pond':sfx.splash();fx(800,600,'<ellipse class="rise" style="--dx:0px" rx="50" ry="10" fill="none" stroke="#E1F5FE" stroke-width="4"/>',1200);return true;
+  case 'manhole':replay($('manhole'),'pop',1600);sfx.clunk();later(function(){sfx.squeak();},400);return true;
+  case 'hotballoon':replay($('hotballoon'),'up',2400);noise(.6,.08,700);return true;
+  case 'stopsign':replay($('stopsign'),'spin',900);sfx.beep();return true;
+  case 'housedoor':sfx.knock();later(function(){replay($('hdoor'),'open',1700);sfx.door();sfx.hi();},380);return true;
+  case 'wheels':if(F.pbusy)return true;replay($('v-move'),'revving',900);sfx.vroom();return true;
+  case 'badge':replay($('badge'),'bump',500);sfx.ding();sfx.sparkle();return true;
+  case 'flowers':replay($('flowers1'),'bloom',1000);replay($('bee'),'buzz',2300);sfx.buzz();sfx.pick();return true;
+  case 'butterfly':replay($('butterfly'),'loop',2100);sfx.whee();return true;
+  case 'puddle':replay($('puddle'),'splash',1000);sfx.splash();return true;
+  case 'cone1':case 'cone2':replay($(act),'wob',800);sfx.boing();return true;
+  }
+  return false;
+}
+
 function fireAct(act){
   if(!F)fireInit();
   hideHint();scheduleHint();
@@ -947,6 +1045,7 @@ function handleAct(act){
   if(act==='streetlight')return tapLamp();
   if(id==='fire'&&fireAct(act))return;
   if(id==='ambulance'&&ambAct(act))return;
+  if(id==='police'&&polAct(act))return;
   if(act==='body'){
     if(id==='ambulance'&&(flags['teddy-in']||has('teddy-on')))return goHospital();
     if(id==='tow')return towDrive();
@@ -1046,7 +1145,7 @@ function open(i,wrap){
   $('picker').classList.add('hidden');$('play').classList.remove('hidden');
   $('stage').innerHTML=cur().draw();
   renderThumbs();bindScene();
-  F=null;if(cur().id==='fire')fireInit();else if(cur().id==='ambulance')ambInit();
+  F=null;if(cur().id==='fire')fireInit();else if(cur().id==='ambulance')ambInit();else if(cur().id==='police')polInit();
 }
 $('homeBtn').addEventListener('click',function(){armAudio();showPicker();});
 $('prevBtn').addEventListener('click',function(){armAudio();sfx.pick();open(idx-1,true);});

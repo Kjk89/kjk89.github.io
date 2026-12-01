@@ -34,7 +34,7 @@ Swipe or use the arrows to move between vehicles. Each one has props that go wit
 
 - **Fire truck** (v4, many more taps + three little stories; see below)
 - **Ambulance** (v5, many more taps + three little stories; see below)
-- **Police car** — lights make a speeder pull over, a lost puppy goes home, traffic light
+- **Police car** — v6: lost puppy rides home, speeder gets a gold star, ducks cross at the red light (see Police scene below)
 - **Tow truck** — hooks a broken car and tows it
 - **Garbage truck** — bins lift and tip
 
@@ -65,3 +65,14 @@ Stories (any sensible order, no way to fail):
 
 Hints work like the fire scene: after about 4.5 s, the next step of the current story glows (else teddy, then checkup, then helicopter).
 Extra checks: box test folder `mason-vehicles-test/amb-chains.js` (same coverage as the fire checks).
+
+## Police scene (v6)
+Things to tap: police car door, car body, lights + siren, both wheels (engine revs), gold badge on the door (bounces), the lost puppy (thinks of home), the purple speeder car, police officer (whistles and waves), traffic light, stop sign (spins), crosswalk duck family, duck pond (ripples), manhole (lid pops and a mouse peeks), hot-air balloon (floats up and back), puppy house door (knock, someone says hi), puppy house window (a friend waves), flower bed with a bee, butterfly, puddle, two cones, plus the shared sun, clouds, birds and streetlight. Tapping empty scenery sparkles.
+
+Stories (any sensible order, no way to fail):
+1. Lost puppy: car door (opens) -> puppy (hops in and peeks out the window; tapping the puppy first just opens the door for him) -> car body (lights and siren, drives to the puppy's house) -> puppy runs to the kid, hearts. Tap the happy puppy 3 times and he wanders back to play again.
+2. Speeder: lights or the speeder (lights and siren, the speeder stops with a sad face) -> speeder or officer (gold star, happy face) -> speeder (drives off slowly and comes back around).
+3. Duck crossing: traffic light to red (or the officer, or just tap the ducks twice and the officer turns it red) -> ducks (waddle across the crosswalk, quacking, and splash into the pond). Tap the ducks in the pond 3 times and they go back to the curb. A red light also pauses the speeder.
+
+Hints work like the other scenes: after about 4.5 s, the next step of the current story glows (else puppy, then speeder, then ducks).
+Extra checks: box test folder `mason-vehicles-test/pol-chains.js` (same coverage as the fire checks).
