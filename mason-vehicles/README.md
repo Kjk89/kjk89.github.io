@@ -36,7 +36,7 @@ Swipe or use the arrows to move between vehicles. Each one has props that go wit
 - **Ambulance** (v5, many more taps + three little stories; see below)
 - **Police car** — v6: lost puppy rides home, speeder gets a gold star, ducks cross at the red light (see Police scene below)
 - **Tow truck** — v7: broken car towed to the repair shop and fixed, flat tire pumped up, gas station fill-up (see Tow scene below)
-- **Garbage truck** — bins lift and tip
+- **Garbage truck** — v8: empty the three bins and drive to the dump, pick up litter into the street can, a raccoon in the dumpster (see Garbage scene below)
 
 ## Cache
 The current cache name is in sw.js (`mason-vehicles-vN`). ship.sh bumps it on every publish. The worker also caches `kit/lock.js` and `kit/lock.css`.
@@ -87,3 +87,14 @@ Stories (any sensible order, no way to fail):
 
 Hints work like the other scenes: after about 4.5 s, the next step of the current story glows (else tow, then flat tire, then gas).
 Extra checks: box test folder `mason-vehicles-test/tow-chains.js` (same coverage as the fire checks).
+
+## Garbage scene (v8)
+Things to tap: the three full bins (trash poking out), the truck's lift arm, truck body, recycle badge (spins), all three wheels (engine revs), lights, cab door, the street trash can, three pieces of litter (banana peel, soda can, paper), the worker in the orange vest (waves), the rattling dumpster, the raccoon, the raccoon's log, puddle, two cones, butterfly, plus the shared sun, clouds, birds, tree and streetlight. Tapping empty scenery sparkles.
+
+Stories (any sensible order, no way to fail):
+1. Trash day: tap each bin, or the lift arm, and it swings up and dumps into the truck (3 bins, any order) -> crunch! -> truck body (drives off to the dump and comes back around) -> the bins fill up again for another round.
+2. Clean the street: tap the banana peel, soda can and paper (any order) and each flies into the street can -> the can is full -> tap the worker or the can and it gets dumped into the truck. Tap the empty can 3 times and a gust blows new litter in.
+3. Raccoon: the dumpster lid rattles -> tap it and a raccoon peeks out -> tap the raccoon and it munches a banana -> tap again and it hops home to its log and waves. Tap it 3 times at home and it sneaks back into the dumpster.
+
+Hints work like the other scenes: after about 4.5 s, the next step of the current story glows (else bins, then litter, then raccoon).
+Extra checks: box test folder `mason-vehicles-test/gar-chains.js` (same coverage as the fire checks).
