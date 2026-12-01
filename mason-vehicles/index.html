@@ -209,6 +209,23 @@ svg.ff-aboard .rider-ff,svg.dog-aboard .rider-dog{opacity:1;pointer-events:auto}
 .rise{pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rise 1.2s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx,0),-120px) scale(1.3)}}
 #hint{pointer-events:none}
+/* tow scene v7 */
+#fuel-hose{opacity:0;transition:opacity .3s}svg.fuel-on #fuel-hose{opacity:1}svg.fuel-on #gas-pump .nozzle{opacity:0}
+#toolbox .tb-lid{transform-box:fill-box;transform-origin:0% 100%;transition:transform .4s}svg.tb-open #toolbox .tb-lid{transform:rotate(-70deg)}
+#toolbox .tb-wr{opacity:0;transition:opacity .3s}svg.tb-open #toolbox .tb-wr{opacity:1}
+#airpump{opacity:0;transition:opacity .4s}svg.pump-out #airpump{opacity:1}
+#airpump.push .ph{animation:push .4s ease}@keyframes push{50%{transform:translateY(22px)}}
+svg.ycar-ok #yc-mouth{d:path("M130 42 Q142 54 154 42")}
+#ycar .yc-in{transform-box:fill-box;transform-origin:50% 100%}#ycar.sad .yc-in{animation:wig .5s ease}#ycar.hop .yc-in{animation:bump .45s ease}
+#tools .tl{transform-box:fill-box;transform-origin:50% 0%}#tools.jig .tl{animation:wig .5s ease}
+#gsign.spin>.in{animation:spin .8s ease}
+#mechanic.wave .ff-arm{animation:wave .26s ease-in-out 6 alternate}
+svg.car-fixed #hood-move{transform:rotate(0deg)}
+#car-smoke{transition:opacity .4s;transform-box:fill-box;transform-origin:50% 100%}svg.car-fixed #car-smoke{opacity:0}#car-smoke.puff{animation:bump .5s ease}
+svg.car-fixed #car-mouth{d:path("M196 50 Q215 64 234 50")}
+#broken{transition:opacity .5s}
+#hook-end .hk-in{transform-box:fill-box;transform-origin:50% 0%}#hook-end.swing .hk-in{animation:wig .6s ease 2}
+
 /* police scene v6 */
 #puppy{transition:opacity .3s}svg.pup-aboard #puppy{opacity:0;pointer-events:none}
 .rider-pup{opacity:0;transition:opacity .3s}svg.pup-aboard .rider-pup{opacity:1}
@@ -474,7 +491,7 @@ function vPolice(){
 }
 function vTow(){
   var s='<g id="v-move" style="--dx:70px">';
-  s+='<g data-act="body">';
+  s+='<g id="tow-body" data-act="body">';
   s+='<path d="M20 200 L30 130 Q30 90 80 90 L200 90 L200 200 Z" fill="#FB8C00"/>';
   s+='<path d="M70 128 L70 100 L170 100 L190 128 Z" fill="#B3E5FC"/>';
   s+='<rect x="200" y="140" width="280" height="60" rx="8" fill="#F57C00"/>';
@@ -483,9 +500,11 @@ function vTow(){
   s+='<g id="cab-door" data-act="doors"><rect x="90" y="128" width="70" height="70" rx="6" fill="#EF6C00"/><rect x="100" y="136" width="40" height="26" rx="4" fill="#B3E5FC"/><circle cx="150" cy="174" r="5" fill="#FFD54F" stroke="#37474F" stroke-width="3"/></g>';
   s+='<g id="person" transform="translate(50 150)"><circle cx="0" cy="-16" r="15" fill="#FFCC80" '+OL2+'/><path d="M-18 0 Q0 6 18 0 V38 H-18 Z" fill="#6D4C41" '+OL2+'/></g>';
   /* boom + hook */
-  s+='<g id="boom" data-act="hook" transform="translate(300 130)">'+hit(-20,-40,280,120)+'<g id="boom-arm"><rect x="0" y="8" width="220" height="18" rx="6" fill="#FFC107"/><rect x="200" y="-6" width="18" height="46" rx="4" fill="#FFA000"/><line id="hook-line" x1="209" y1="40" x2="250" y2="130" stroke="#455A64" stroke-width="6"/><g id="hook-end" transform="translate(250 130)"><path d="M0 0 Q-16 8 -16 24 Q-16 40 0 40 Q12 40 12 28" fill="none" stroke="#37474F" stroke-width="7" stroke-linecap="round"/></g></g></g>';
+  s+='<g id="boom" data-act="hook" transform="translate(300 130)">'+hit(-20,-40,280,120)+'<g id="boom-arm"><rect x="0" y="8" width="220" height="18" rx="6" fill="#FFC107"/><rect x="200" y="-6" width="18" height="46" rx="4" fill="#FFA000"/><line id="hook-line" x1="209" y1="40" x2="250" y2="130" stroke="#455A64" stroke-width="6"/><g id="hook-end" transform="translate(250 130)"><g class="hk-in">'+hit(-26,-6,46,54)+'<path d="M0 0 Q-16 8 -16 24 Q-16 40 0 40 Q12 40 12 28" fill="none" stroke="#37474F" stroke-width="7" stroke-linecap="round"/></g></g></g></g>';
   s+='<g data-act="lights" transform="translate(70 68)">'+hit(-16,-16,120,40)+'<rect x="0" y="0" width="90" height="20" rx="5" fill="#37474F"/><rect class="light-a" x="6" y="4" width="34" height="12" rx="3" fill="#FFEB3B"/><rect class="light-b" x="50" y="4" width="34" height="12" rx="3" fill="#FFEB3B"/></g>';
-  s+=wheel(110,214,44)+wheel(400,214,44);
+  s+='<g id="toolbox" data-act="toolbox" transform="translate(218 150)">'+hit(-10,-30,80,72)+'<g class="tb-wr"><path d="M30 -2 v-26" stroke="#CFD8DC" stroke-width="7" stroke-linecap="round"/><circle cx="30" cy="-30" r="8" fill="none" stroke="#CFD8DC" stroke-width="5"/></g><rect x="0" y="0" width="60" height="32" rx="5" fill="#E53935"/><rect x="22" y="12" width="16" height="6" rx="2" fill="#B71C1C" stroke="none"/><g class="tb-lid"><rect x="-2" y="-9" width="64" height="11" rx="4" fill="#C62828"/></g></g>';
+  s+='<g id="fuel-cap" data-act="fuelcap" transform="translate(40 172)">'+hit(-24,-24,48,48)+'<g class="in"><circle r="11" fill="#B0BEC5"/><circle r="5" fill="#455A64" stroke="none"/></g></g>';
+  [[110,214],[400,214]].forEach(function(w){s+='<g data-act="wheels">'+hit(w[0]-50,w[1]-50,100,100)+wheel(w[0],w[1],44)+'</g>';});
   s+='</g>';
   return s;
 }
@@ -622,7 +641,7 @@ function puppyHome(){var s='<g id="puppy-house" transform="translate(1280 360)" 
   s+='</g>';return s;}
 
 function brokenArt(){
-  var s='<g id="broken" data-act="broken" transform="translate(640 515)"><g id="broken-move" '+OL+'>';
+  var s='<g id="broken" data-act="broken" transform="translate(760 515)"><g id="broken-move" '+OL+'>'+hit(0,0,410,150);
   s+='<path d="M10 120 L20 80 Q30 50 80 50 L140 50 L170 20 L280 20 L330 55 L370 55 L390 90 L400 120 Z" fill="#42A5F5"/>';
   s+='<g transform="translate(20 70)"><g id="hood-move"><path d="M0 40 L10 10 Q40 -20 90 8 L120 50 L0 50 Z" fill="#1E88E5"/></g></g>';
   s+='<path d="M170 55 L180 28 L270 28 L300 55 Z" fill="#BBDEFB"/>';
@@ -630,7 +649,7 @@ function brokenArt(){
   s+='<circle cx="310" cy="124" r="24" fill="#263238"/><circle cx="310" cy="124" r="12" fill="#CFD8DC"/>';
   s+='<circle cx="200" cy="40" r="5" fill="#5D4037" stroke="none"/><circle cx="230" cy="40" r="5" fill="#5D4037" stroke="none"/>';
   s+='<path id="car-mouth" d="M198 54 Q215 50 232 54" fill="none" stroke="#5D4037" stroke-width="4"/>';
-  s+='<g fill="#90A4AE" opacity=".7"><circle cx="70" cy="-10" r="12"/><circle cx="88" cy="-24" r="16"/><circle cx="80" cy="-40" r="10"/></g>';
+  s+='<g id="car-smoke" fill="#90A4AE" opacity=".7"><circle cx="70" cy="-10" r="12"/><circle cx="88" cy="-24" r="16"/><circle cx="80" cy="-40" r="10"/></g>';
   s+='</g></g>';return s;}
 
 function binArt(id,x,color){return '<g id="'+id+'" data-act="'+id+'" transform="translate('+x+' 560)" '+OL+'><rect x="-32" y="20" width="64" height="80" rx="8" fill="'+color+'"/><path d="M-36 20 Q0 0 36 20" fill="'+color+'"/><rect x="-38" y="14" width="76" height="12" rx="4" fill="#37474F"/><circle cx="0" cy="56" r="8" fill="#FFF59D" stroke="none"/>'+hit(-50,-10,100,130)+'</g>';}
@@ -686,8 +705,43 @@ function stopSignArt(){return '<g id="stopsign" data-act="stopsign" transform="t
 function scenePolice(){
   return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(40,420)+crosswalkArt()+hotBalloonArt()+butterflyArt()+tree(1180,340)+trafficArt()+stopSignArt()+puppyHome()+flowerBed(1440,'flowers1')+pondArt()+officerArt()+puddleArt()+manholeArt()+coneArt(1470,'cone1')+coneArt(1560,'cone2')+speederArt()+puppyArt()+'<g id="v-root" transform="translate(80 500)">'+vPolice()+'</g>'+ducksArt()+beeArt(1470,520)+'</svg>';
 }
+/* ---------- tow scene v7 art ---------- */
+function gasPumpArt(){return '<g id="gas-pump" data-act="gaspump" transform="translate(100 600)">'+hit(-52,-176,112,186)+
+  '<g class="in" '+OL2+'><rect x="-40" y="-6" width="80" height="12" rx="4" fill="#78909C"/><rect x="-34" y="-150" width="68" height="146" rx="10" fill="#E53935"/>'+
+  '<rect x="-24" y="-134" width="48" height="34" rx="5" fill="#263238"/><rect x="-20" y="-124" width="40" height="14" rx="3" fill="#455A64" stroke="none"/><rect id="gas-bar" x="-20" y="-124" width="0" height="14" rx="3" fill="#76FF03" stroke="none"/>'+
+  '<circle cx="0" cy="-160" r="10" fill="#FFEB3B"/><rect x="-16" y="-80" width="32" height="40" rx="5" fill="#FFCDD2"/>'+
+  '<g class="nozzle"><path d="M34 -104 h14 v22 h-10" fill="none" stroke-width="5"/><rect x="40" y="-112" width="12" height="16" rx="3" fill="#212121"/></g></g></g>';}
+function yCarArt(){var s='<g id="ycar" data-act="ycar" transform="translate(800 770)">'+hit(-6,-10,262,124)+'<g class="yc-in" '+OL+'>';
+  s+='<path d="M4 88 L8 50 Q14 30 50 28 L80 28 L104 2 L176 2 L206 30 L236 32 Q250 36 252 60 L252 88 Z" fill="#FFCA28"/>';
+  s+='<path d="M110 10 L170 10 L192 30 L96 30 Z" fill="#B3E5FC"/><circle cx="130" cy="20" r="3.5" fill="#37474F" stroke="none"/><circle cx="154" cy="20" r="3.5" fill="#37474F" stroke="none"/>';
+  s+='<path id="yc-mouth" d="M132 46 Q142 40 152 46" fill="none" stroke="#5D4037" stroke-width="3.5"/><circle cx="244" cy="58" r="6" fill="#FFF59D"/>';
+  s+='<g transform="translate(195 92)"><circle r="22" fill="#263238"/><circle r="11" fill="#CFD8DC"/></g>';
+  s+='</g><g id="ytire" data-act="ytire" transform="translate(55 92)">'+hit(-36,-36,72,64)+'<g id="ytire-s" transform="translate(0 22) scale(1.18 .5) translate(0 -22)" '+OL+'><circle r="22" fill="#263238"/><circle r="11" fill="#CFD8DC"/></g></g></g>';return s;}
+function airPumpArt(){return '<g id="airpump" pointer-events="none" transform="translate(744 876)" '+OL2+'><path d="M10 -40 Q60 -40 104 -14" fill="none" stroke="#37474F" stroke-width="5"/><rect x="-10" y="-56" width="20" height="56" rx="4" fill="#42A5F5"/><g class="ph"><rect x="-3" y="-80" width="6" height="26" fill="#90A4AE"/><rect x="-18" y="-86" width="36" height="9" rx="4" fill="#37474F"/></g><rect x="-18" y="-6" width="36" height="8" rx="3" fill="#37474F"/></g>';}
+function garageArt(){var s='<g id="garage" transform="translate(1120 330)" '+OL+'>';
+  s+='<path d="M-10 70 L240 0 L490 70 Z" fill="#78909C"/><rect x="0" y="70" width="480" height="240" fill="#B0BEC5"/>';
+  s+='<rect x="30" y="110" width="420" height="200" fill="#546E7A"/><rect x="30" y="110" width="420" height="34" fill="#ECEFF1"/><path d="M30 122 H450 M30 134 H450" stroke="#B0BEC5" stroke-width="3"/>';
+  s+='<g id="tools" data-act="tools" transform="translate(110 150)">'+hit(-14,-6,248,76)+'<rect x="0" y="0" width="220" height="62" rx="6" fill="#A1887F"/>';
+  s+='<g class="tl"><path d="M30 8 v40" stroke="#CFD8DC" stroke-width="8" stroke-linecap="round"/><circle cx="30" cy="10" r="9" fill="none" stroke="#CFD8DC" stroke-width="6"/></g>';
+  s+='<g class="tl"><rect x="80" y="8" width="30" height="14" rx="3" fill="#78909C"/><rect x="91" y="20" width="8" height="34" rx="3" fill="#8D6E63"/></g>';
+  s+='<g class="tl"><rect x="146" y="8" width="10" height="24" rx="3" fill="#E53935"/><path d="M151 32 v20" stroke="#CFD8DC" stroke-width="4"/></g>';
+  s+='<g class="tl"><circle cx="196" cy="30" r="17" fill="#FFB300"/><circle cx="196" cy="30" r="6" fill="#A1887F"/></g></g>';
+  s+='<g id="gsign" data-act="gsign" transform="translate(240 92)">'+hit(-100,-34,200,64)+'<g class="in" style="transform-origin:50% 50%"><rect x="-90" y="-26" width="180" height="44" rx="10" fill="#FB8C00"/>';
+  s+='<path d="M-60 6 L-30 -18 M-36 -22 a10 10 0 1 0 12 12" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'+star(10,-4,16,'#FFF59D')+'<circle cx="56" cy="-4" r="14" fill="none" stroke="#fff" stroke-width="7"/><circle cx="56" cy="-4" r="4" fill="#fff"/></g></g>';
+  return s+'</g>';}
+function mechanicArt(){return '<g id="mechanic" data-act="mechanic" transform="translate(1570 560)">'+hit(-30,-100,60,186)+'<g class="in" '+OL2+' transform="scale(.82)">'+
+  '<rect x="-20" y="58" width="17" height="22" rx="4" fill="#263238"/><rect x="3" y="58" width="17" height="22" rx="4" fill="#263238"/><rect x="-19" y="22" width="38" height="40" fill="#1565C0"/>'+
+  '<path d="M-26 -18 Q0 -28 26 -18 L28 30 H-28 Z" fill="#1E88E5"/><rect x="-14" y="-6" width="28" height="18" rx="3" fill="#90CAF9" stroke-width="2.5"/>'+
+  '<rect x="-38" y="-14" width="12" height="36" rx="6" fill="#1E88E5"/><g class="ff-arm"><rect x="26" y="-48" width="12" height="36" rx="6" fill="#1E88E5"/><circle cx="32" cy="-50" r="7.5" fill="#FFCC80"/><path d="M32 -56 v-22 M24 -82 a8 8 0 0 0 16 0" fill="none" stroke="#B0BEC5" stroke-width="5" stroke-linecap="round"/></g>'+
+  '<circle cx="0" cy="-38" r="17" fill="#8D6E63"/><circle cx="-6" cy="-39" r="2.4" fill="#212121" stroke="none"/><circle cx="6" cy="-39" r="2.4" fill="#212121" stroke="none"/><path d="M-6 -30 Q0 -24 6 -30" fill="none" stroke-width="2.5"/>'+
+  '<path d="M-19 -44 Q0 -64 19 -44 Z" fill="#E53935"/><rect x="0" y="-48" width="26" height="6" rx="3" fill="#C62828"/></g></g>';}
+function tireStackArt(){var s='<g id="tirestack" data-act="tirestack" transform="translate(1440 872)">'+hit(-56,-130,112,140)+'<g class="in" '+OL2+'>';
+  for(var i=0;i<3;i++)s+='<rect x="-44" y="'+(-38-i*40)+'" width="88" height="38" rx="16" fill="#263238"/><rect x="-24" y="'+(-30-i*40)+'" width="48" height="8" rx="4" fill="#546E7A" stroke="none"/>';
+  return s+'</g></g>';}
+function oilDrumArt(){return '<g id="oildrum" data-act="oildrum" transform="translate(620 872)">'+hit(-46,-118,92,124)+'<g class="in" '+OL2+'><rect x="-34" y="-104" width="68" height="104" rx="8" fill="#1E88E5"/><path d="M-34 -70 H34 M-34 -36 H34" stroke-width="5"/><ellipse cx="0" cy="-104" rx="34" ry="8" fill="#64B5F6"/><path d="M-6 -60 Q0 -74 6 -60 Q6 -52 0 -52 Q-6 -52 -6 -60Z" fill="#212121" stroke="none"/></g></g>';}
+function fuelHoseArt(){return '<g transform="translate(100 600)" pointer-events="none"><path id="fuel-hose" d="M38 -96 Q110 -60 140 72" fill="none" stroke="#37474F" stroke-width="8" stroke-linecap="round"/></g>';}
 function sceneTow(){
-  return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(1500,420)+tree(700,340,'tree')+brokenArt()+'<g id="v-root" transform="translate(80 500)">'+vTow()+'</g></svg>';
+  return '<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+butterflyArt()+tree(700,340,'tree')+lamp(1060,420)+garageArt()+gasPumpArt()+flowerBed(440,'flowers1')+puddleArt()+oilDrumArt()+coneArt(1230,'cone1')+coneArt(1320,'cone2')+tireStackArt()+brokenArt()+mechanicArt()+'<g id="v-root" transform="translate(200 500)">'+vTow()+'</g>'+fuelHoseArt()+airPumpArt()+yCarArt()+beeArt(470,520)+'</svg>';
 }
 function sceneTrash(){
   var s='<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">'+sky()+road()+lamp(1500,420)+tree(200,340,'tree');
@@ -863,8 +917,8 @@ function hintTarget(c){if(!F)return null;
 function scheduleHint(ms){clearTimeout(hintT);hintT=setTimeout(showHint,ms||4500);}
 function hideHint(){var h=$('hint');if(h&&h.parentNode)h.parentNode.removeChild(h);}
 function showHint(){hideHint();if(!F||screen!=='play'||F.away||F.catBusy||F.ladBusy||F.busy)return;
-  var sid=cur().id,amb=sid==='ambulance',pol=sid==='police';if(!amb&&!pol&&sid!=='fire')return;
-  var order=pol?[F.last,'puppy','speeder','ducks']:amb?[F.last,'teddy','checkup','heli']:[F.last,'fire','cat','ride'],tg=pol?polHintTarget:amb?ambHintTarget:hintTarget,id=null;for(var i=0;i<order.length&&!id;i++)id=tg(order[i]);if(!id)return;
+  var sid=cur().id,amb=sid==='ambulance',pol=sid==='police',tw=sid==='tow';if(!amb&&!pol&&!tw&&sid!=='fire')return;
+  var order=tw?[F.last,'tow','flat','gas']:pol?[F.last,'puppy','speeder','ducks']:amb?[F.last,'teddy','checkup','heli']:[F.last,'fire','cat','ride'],tg=tw?towHintTarget:pol?polHintTarget:amb?ambHintTarget:hintTarget,id=null;for(var i=0;i<order.length&&!id;i++)id=tg(order[i]);if(!id)return;
   var el=$(id),c=el&&centerOf(el),s=svgEl();if(!c||!s)return;var r=Math.max(64,Math.min(130,Math.max(c.w,c.h)/2+16));
   var g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('id','hint');g.setAttribute('data-for',id);g.setAttribute('transform','translate('+c.x.toFixed(0)+' '+c.y.toFixed(0)+')');
   g.innerHTML='<g class="hring"><circle r="'+r+'" fill="#FFF59D" opacity=".28"/><circle r="'+r+'" fill="none" stroke="#FFEB3B" stroke-width="14"/><circle r="'+(r+10)+'" fill="none" stroke="#FFF" stroke-width="4" opacity=".8"/></g>'+
@@ -1002,6 +1056,84 @@ function polAct(act){
   return false;
 }
 
+/* ---------- tow scene v7: more taps + three little stories ---------- */
+function towInit(){F={scene:'tow',last:'tow',car:'broken',fix:0,tbusy:false,y:'flat',pump:false,air:0,ybusy:false,yhp:0,gas:'empty',gbusy:false,ghp:0,busy:false,done:{tow:false,flat:false,gas:false}};scheduleHint();}
+function tupd(){F.busy=F.tbusy||F.ybusy||F.gbusy;}
+function carAt(dx){var b=$('broken');if(b)b.setAttribute('transform','translate('+(760+dx).toFixed(1)+' 515)');}
+function ycarAt(dx){var b=$('ycar');if(b)b.setAttribute('transform','translate('+(800+dx).toFixed(1)+' 770)');}
+function tireS(s){var t=$('ytire-s');if(t)t.setAttribute('transform','translate(0 22) scale('+(1.18-.36*(s-.5)).toFixed(3)+' '+s.toFixed(3)+') translate(0 -22)');}
+function gasBar(w){var b=$('gas-bar');if(b)b.setAttribute('width',w.toFixed(1));}
+function glug(n){for(var i=0;i<n;i++)tone(180+(i%3)*30,i*.28,.16,'sine',.09,90);}
+/* story 1: broken car -> lower the hook -> tow truck backs it into the repair shop -> 3 fix-up taps -> shiny car drives away */
+function tHook(){if(F.car!=='broken'||F.tbusy){replay($('hook-end'),'swing',1300);sfx.hydro();return;}
+  var on=!has('hooked');setFlag('hooked',on);sfx.hydro();sfx.lift();if(on){later(function(){sfx.cheer();burst(800,560);},700);scheduleHint(1800);}}
+function tTrip(){if(F.car!=='broken'||F.tbusy||!has('hooked'))return;F.tbusy=true;tupd();F.car='trip';F.last='tow';if(F.gas==='hose'){F.gas='empty';setFlag('fuel-on',false);}
+  var n=0,bp=function(){if(F&&F.car==='trip'&&n++<6){tone(1000,0,.18,'square',.05);later(bp,420);}};bp();
+  ambDrive(0,380,2600,null);tween(2600,function(e){carAt(380*e);},function(){setFlag('hooked',false);sfx.clunk();
+    later(function(){replay($('mechanic'),'wave',1600);sfx.hi();ambDrive(380,0,2000,function(){F.car='shop';F.fix=0;F.tbusy=false;tupd();
+      if(F.gas==='full'){F.gas='empty';gasBar(0);}scheduleHint(1500);});},1100);});}
+function tFix(){if(F.car!=='shop'||F.tbusy)return;F.last='tow';F.fix++;replay($('mechanic'),'wave',1600);
+  if(F.fix===1){replay($('tools'),'jig',700);for(var i=0;i<3;i++)tone(1400,i*.18,.08,'square',.06,900);fx(1230,580,'<g>'+[0,1,2,3,4].map(function(i){return '<g class="pop" style="--dx:'+(i*22-44)+'px;--dy:-'+(30+i%2*20)+'px">'+star(0,0,9,'#FFD54F')+'</g>';}).join('')+'</g>',900);}
+  else if(F.fix===2){glug(4);fx(1230,560,'<g>'+[0,1,2].map(function(i){return '<path class="rise" style="--dx:'+(i*20-20)+'px;animation-delay:'+(i*.15)+'s;opacity:0" d="M0 -10 Q8 2 0 6 Q-8 2 0 -10Z" fill="#212121"/>';}).join('')+'</g>',1400);}
+  else{sfx.splash();fx(1340,560,'<g>'+[0,1,2,3,4,5].map(function(i){return '<circle class="rise" style="--dx:'+(i*30-75)+'px;animation-delay:'+(i*.1)+'s;opacity:0" r="'+(12+i%3*5)+'" fill="#E1F5FE" stroke="#81D4FA" stroke-width="3"/>';}).join('')+'</g>',1500);
+    F.car='fixed';F.done.tow=true;later(function(){setFlag('car-fixed',true);sfx.honk();sfx.cheer();sfx.sparkle();hearts(1340,520);burst(1340,560);},700);}}
+function tAway(){if(F.car!=='fixed'||F.tbusy)return;F.tbusy=true;tupd();F.car='away';F.last='tow';sfx.honk();
+  tween(2000,function(e){carAt(380+700*e);},function(){var b=$('broken');if(b)b.style.opacity='0';setFlag('car-fixed',false);carAt(0);
+    later(function(){if(b)b.style.opacity='';replay($('car-smoke'),'puff',600);noise(.4,.06,500);F.car='broken';F.tbusy=false;tupd();scheduleHint();},700);});}
+/* story 2: flat tire -> toolbox (air pump comes out) -> pump the tire 3 times -> happy car drives off and comes back */
+function yBox(){F.last='flat';if(F.pump){sfx.click();return;}if(F.y==='flat'){F.pump=true;setFlag('tb-open',true);setFlag('pump-out',true);sfx.click();sfx.ding();scheduleHint(1500);return;}
+  setFlag('tb-open',!has('tb-open'));sfx.click();if(has('tb-open'))later(function(){if(F&&!F.pump)setFlag('tb-open',false);},1500);}
+function yPump(){F.last='flat';if(F.ybusy)return;if(F.y!=='flat'){replay($('ycar'),'hop',500);sfx.boing();return;}
+  if(!F.pump){yBox();F.ybusy=true;tupd();later(function(){F.ybusy=false;tupd();yPump();},700);return;}
+  var a0=.5+F.air/6;F.air++;var a1=.5+F.air/6;replay($('airpump'),'push',450);noise(.35,.07,2500);tween(400,function(e){tireS(a0+(a1-a0)*e);});
+  if(F.air>=3){F.y='ok';later(function(){setFlag('ycar-ok',true);replay($('ycar'),'hop',500);sfx.honk();sfx.cheer();hearts(930,740);
+    later(function(){F.pump=false;setFlag('pump-out',false);setFlag('tb-open',false);scheduleHint(1500);},800);},450);}}
+function yCar(){F.last='flat';if(F.ybusy)return;
+  if(F.y==='flat'){replay($('ycar'),'sad',600);tone(500,0,.25,'square',.05,380);tone(400,.3,.35,'square',.05,300);scheduleHint(1500);return;}
+  if(F.y==='ok'){F.ybusy=true;tupd();F.y='drive';sfx.honk();tween(1800,function(e){ycarAt(900*e);},function(){ycarAt(-900);tween(1800,function(e){ycarAt(-900+900*e);},function(){F.y='happy';F.yhp=0;F.done.flat=true;F.ybusy=false;tupd();sfx.beep();});});return;}
+  if(F.y==='happy'){replay($('ycar'),'hop',500);sfx.beep();if(++F.yhp>=3){F.yhp=0;later(function(){F.y='flat';F.air=0;setFlag('ycar-ok',false);noise(.6,.06,3000);tween(600,function(e){tireS(1-.5*e);});},500);}}}
+/* story 3: gas pump -> hose plugs into the truck -> fill it up -> full tank (towing uses it up again) */
+function gPump(){F.last='gas';if(F.gbusy)return;if(F.car==='trip'){sfx.ding();return;}replay($('gas-pump'),'bump',500);
+  if(F.gas==='empty'){F.gas='hose';setFlag('fuel-on',true);sfx.clunk();scheduleHint(1500);return;}
+  if(F.gas==='hose'){gFill();return;}
+  sfx.ding();if(++F.ghp>=3){F.ghp=0;later(function(){F.gas='empty';gasBar(0);sfx.whee();},500);}}
+function gFill(){F.last='gas';if(F.gbusy)return;if(F.car==='trip'){sfx.ding();return;}if(F.gas==='empty'){gPump();F.gbusy=true;tupd();later(function(){F.gbusy=false;tupd();gFill();},700);return;}
+  if(F.gas!=='hose'){replay($('fuel-cap'),'bump',500);sfx.ding();return;}
+  F.gbusy=true;tupd();F.gas='fill';glug(8);tween(2400,function(e){gasBar(40*e);},function(){F.gas='full';F.ghp=0;F.done.gas=true;setFlag('fuel-on',false);sfx.ding();tone(1320,.2,.25,'sine',.08);sfx.honk();
+    replay($('v-move'),'revving',900);hearts(240,560);F.gbusy=false;tupd();});}
+function towHintTarget(c){if(!F)return null;if(F.done[c]&&F.last!==c)return null;
+  if(c==='tow'){if(F.car==='broken')return has('hooked')?'tow-body':'boom';if(F.car==='shop')return 'broken';return null;}
+  if(c==='flat'){if(F.y==='flat')return F.pump?'ytire':'toolbox';if(F.y==='ok')return 'ycar';return null;}
+  if(c==='gas'){if(F.gas==='empty')return 'gas-pump';if(F.gas==='hose')return 'fuel-cap';return null;}
+  return null;}
+function towAct(act){
+  if(!F)towInit();
+  hideHint();scheduleHint();
+  switch(act){
+  case 'hook':F.last='tow';tHook();return true;
+  case 'body':if(F.tbusy)return true;if(F.car==='broken'&&has('hooked')){tTrip();return true;}drive();return true;
+  case 'broken':F.last='tow';if(F.tbusy)return true;
+    if(F.car==='broken'){if(has('hooked')){tTrip();return true;}replay($('car-smoke'),'puff',600);tone(300,0,.3,'square',.05,220);noise(.3,.05,600);scheduleHint(1500);return true;}
+    if(F.car==='shop'){tFix();return true;}if(F.car==='fixed'){tAway();return true;}return true;
+  case 'mechanic':replay($('mechanic'),'wave',1600);if(F.car==='shop'&&!F.tbusy){tFix();return true;}sfx.hi();return true;
+  case 'tools':replay($('tools'),'jig',700);if(F.car==='shop'&&!F.tbusy){tFix();return true;}tone(1400,0,.08,'square',.06,900);tone(1500,.15,.08,'square',.06,900);return true;
+  case 'wheels':if(F.tbusy)return true;replay($('v-move'),'revving',900);sfx.vroom();return true;
+  case 'toolbox':yBox();return true;
+  case 'ytire':yPump();return true;
+  case 'ycar':yCar();return true;
+  case 'gaspump':gPump();return true;
+  case 'fuelcap':gFill();return true;
+  case 'gsign':replay($('gsign'),'spin',900);sfx.ding();return true;
+  case 'tirestack':replay($('tirestack'),'bump',500);sfx.boing();return true;
+  case 'oildrum':replay($('oildrum'),'wig',600);glug(3);return true;
+  case 'flowers':replay($('flowers1'),'bloom',1000);replay($('bee'),'buzz',2300);sfx.buzz();sfx.pick();return true;
+  case 'butterfly':replay($('butterfly'),'loop',2100);sfx.whee();return true;
+  case 'puddle':replay($('puddle'),'splash',1000);sfx.splash();return true;
+  case 'cone1':case 'cone2':replay($(act),'wob',800);sfx.boing();return true;
+  }
+  return false;
+}
+
 function fireAct(act){
   if(!F)fireInit();
   hideHint();scheduleHint();
@@ -1046,6 +1178,7 @@ function handleAct(act){
   if(id==='fire'&&fireAct(act))return;
   if(id==='ambulance'&&ambAct(act))return;
   if(id==='police'&&polAct(act))return;
+  if(id==='tow'&&towAct(act))return;
   if(act==='body'){
     if(id==='ambulance'&&(flags['teddy-in']||has('teddy-on')))return goHospital();
     if(id==='tow')return towDrive();
@@ -1145,7 +1278,7 @@ function open(i,wrap){
   $('picker').classList.add('hidden');$('play').classList.remove('hidden');
   $('stage').innerHTML=cur().draw();
   renderThumbs();bindScene();
-  F=null;if(cur().id==='fire')fireInit();else if(cur().id==='ambulance')ambInit();else if(cur().id==='police')polInit();
+  F=null;if(cur().id==='fire')fireInit();else if(cur().id==='ambulance')ambInit();else if(cur().id==='police')polInit();else if(cur().id==='tow')towInit();
 }
 $('homeBtn').addEventListener('click',function(){armAudio();showPicker();});
 $('prevBtn').addEventListener('click',function(){armAudio();sfx.pick();open(idx-1,true);});

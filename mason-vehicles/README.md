@@ -35,7 +35,7 @@ Swipe or use the arrows to move between vehicles. Each one has props that go wit
 - **Fire truck** (v4, many more taps + three little stories; see below)
 - **Ambulance** (v5, many more taps + three little stories; see below)
 - **Police car** — v6: lost puppy rides home, speeder gets a gold star, ducks cross at the red light (see Police scene below)
-- **Tow truck** — hooks a broken car and tows it
+- **Tow truck** — v7: broken car towed to the repair shop and fixed, flat tire pumped up, gas station fill-up (see Tow scene below)
 - **Garbage truck** — bins lift and tip
 
 ## Cache
@@ -76,3 +76,14 @@ Stories (any sensible order, no way to fail):
 
 Hints work like the other scenes: after about 4.5 s, the next step of the current story glows (else puppy, then speeder, then ducks).
 Extra checks: box test folder `mason-vehicles-test/pol-chains.js` (same coverage as the fire checks).
+
+## Tow scene (v7)
+Things to tap: tow truck body, boom and hook, toolbox on the truck (lid opens), fuel cap, both wheels (engine revs), lights, cab door, the broken blue car (puffs smoke), the repair shop sign (spins), the shop tool wall (tools jiggle), the mechanic (waves), gas pump (fuel gauge), the little yellow car and its flat tire, the tire stack (boing), the oil drum (glug), a flower bed with a bee, butterfly, puddle, two cones, plus the shared sun, clouds, birds, tree and streetlight. Tapping empty scenery sparkles.
+
+Stories (any sensible order, no way to fail):
+1. Fix the broken car: boom or hook (lifts the car) -> truck body or the car (beep-beep, the truck backs the car into the repair shop, drops it and drives back) -> tap the car, mechanic or tool wall 3 times (wrench sparks, oil glug, bubble wash) -> the car is shiny and happy, hood shut, no smoke -> tap it and it drives away; another broken car shows up.
+2. Flat tire: toolbox (the air pump comes out) -> pump the flat tire 3 times (it puffs up; tapping the tire first brings the pump out by itself) -> tap the happy yellow car and it drives off and comes back around. Three taps on the happy car give it another flat.
+3. Fill up: gas pump (hose plugs into the truck) -> fuel cap or the pump again (glug glug, the gauge fills) -> full tank, the truck revs. Tapping the fuel cap first does both steps. Towing a car uses the gas up again.
+
+Hints work like the other scenes: after about 4.5 s, the next step of the current story glows (else tow, then flat tire, then gas).
+Extra checks: box test folder `mason-vehicles-test/tow-chains.js` (same coverage as the fire checks).
