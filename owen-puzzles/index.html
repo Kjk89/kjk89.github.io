@@ -615,9 +615,65 @@ var WAT=[
  R(600,190,110,160,'#FAFAFA')+R(620,210,70,30,'#4FC3F7',6)+R(620,260,70,30,'#4FC3F7',6)+R(640,140,40,50,'#E53935')+
  P('M60 350 H760 L710 460 H110 Z','#37474F')+R(60,350,700,20,'#FF7043')+'<path d="M120 420 H700" stroke="#fff" stroke-width="8"/>'+'</g>'+wavesFront(500)+'</g>';}}
 ];
-MT.forEach(function(p){p.svg=p.draw();});EM.forEach(function(p){p.svg=p.draw();});AIR.forEach(function(p){p.svg=p.draw();});WAT.forEach(function(p){p.svg=p.draw();});
+function rails(){return '<path d="M0 520 H800 M0 560 H800" stroke="#78909C" stroke-width="8"/>'+(function(){var s='';for(var x=10;x<800;x+=50)s+=R(x,512,14,56,'#6D4C41');return s;})();}
+function wire(y){return '<path d="M0 '+y+' H800" stroke="#37474F" stroke-width="4"/>';}
+function recyc(x,y,s,c){return T(x,y,0,s)+'<g fill="none" stroke="'+c+'" stroke-width="12" stroke-linecap="round"><path d="M-30 20 L0 -32 L30 20 Z"/></g>'+P('M-8 -40 L8 -30 L-6 -20 Z',c)+P('M40 18 L26 32 L22 14 Z',c)+P('M-40 30 L-36 10 L-24 24 Z',c)+'</g>';}
+function kidHead(x,y,c){return C(x,y,16,'#FFCC80','stroke-width="3"')+P('M'+(x-17)+' '+(y-4)+' Q'+x+' '+(y-30)+' '+(x+17)+' '+(y-4)+' Z',c,'stroke-width="3"')+C(x-6,y+2,2.5,'#263238','stroke="none"')+C(x+6,y+2,2.5,'#263238','stroke="none"');}
+function pbox(x,y,w,h){return R(x,y,w,h,'#BC8F5A',4)+R(x,y+h/2-6,w,12,'#8D6E63',0,'stroke=\"none\"');}
+var CTY=[
+{id:'cty_trash',draw:function(){return sky({clouds:[[60,90,.8],[330,60,.6]]})+city()+road()+'<g '+OL+'>'+
+ R(70,180,460,230,'#43A047',16)+R(70,330,460,24,'#2E7D32')+recyc(300,255,1.3,'#fff')+
+ P('M540 230 H650 Q680 230 694 262 L720 330 V410 H540 Z','#66BB6A')+P('M562 252 H640 L670 322 H562 Z','#B3E5FC')+R(710,350,22,40,'#B0BEC5',6)+C(708,342,10,'#FFF59D')+
+ '<path d="M110 180 V120 L200 90" fill="none" stroke="#90A4AE" stroke-width="18"/>'+R(186,40,70,86,'#1E88E5',8)+R(180,34,82,16,'#1565C0',5)+recyc(221,90,.5,'#fff')+
+ wheel(170,420,46)+wheel(320,420,46)+wheel(630,420,46)+'</g>';}},
+{id:'cty_bus',draw:function(){return sky({sx:110,sy:90,clouds:[[320,60,.7],[560,90,.6]]})+city()+road()+'<g '+OL+'>'+
+ R(40,190,720,220,'#E53935',26)+R(40,350,720,22,'#FFFFFF')+R(60,170,400,26,'#FFCA28',8)+
+ [80,180,280,380,480].map(function(x){return win(x,220,80,90);}).join('')+R(590,220,90,170,'#B3E5FC',8)+'<path d="M635 220 V390" stroke="#37474F" stroke-width="5"/>'+
+ R(700,215,46,120,'#B3E5FC',10)+R(746,350,16,30,'#FFF59D',5)+
+ wheel(170,415,48)+wheel(560,415,48)+'</g>';}},
+{id:'cty_semi',draw:function(){return sky({clouds:[[80,80,.9],[400,60,.7]]})+P('M0 440 Q200 360 420 420 T800 400 V470 H0 Z','#81C784')+road()+'<g '+OL+'>'+
+ R(300,160,470,240,'#ECEFF1',10)+R(300,330,470,20,'#B0BEC5')+star(535,250,46,'#FFC107')+R(300,395,470,18,'#546E7A')+
+ R(150,130,18,120,'#B0BEC5',6)+R(172,110,18,140,'#B0BEC5',6)+
+ P('M60 410 V300 Q60 270 90 262 L110 200 Q116 180 140 180 H290 V410 Z','#1E88E5')+P('M124 204 H270 V280 H100 Z','#B3E5FC')+R(40,330,40,70,'#CFD8DC',6)+C(70,300,12,'#FFF59D')+R(150,300,110,12,'#1565C0')+
+ wheel(120,420,46)+wheel(250,420,46)+wheel(560,420,46)+wheel(670,420,46)+'</g>';}},
+{id:'cty_taxi',draw:function(){return sky({sky:'#90CAF9'})+city()+road()+'<g '+OL+'>'+
+ P('M70 410 V320 Q72 292 120 286 L250 280 L320 210 H520 L610 280 L700 290 Q740 300 740 340 V410 Z','#FFCA28')+
+ P('M340 226 H415 V280 H285 Z','#B3E5FC')+P('M430 226 H508 L566 280 H430 Z','#B3E5FC')+
+ (function(){var s='';for(var i=0;i<16;i++)s+=R(150+i*30,320,15,15,'#212121',0,'stroke=\"none\"')+R(165+i*30,335,15,15,'#212121',0,'stroke=\"none\"');return s;})()+
+ R(360,170,120,40,'#FFF59D',10)+'<text x="420" y="200" font-family="Arial,sans-serif" font-weight="900" font-size="30" text-anchor="middle" fill="#212121" stroke="none">TAXI</text>'+
+ R(718,330,26,20,'#FFF59D',5)+R(64,320,20,24,'#E53935',5)+wheel(190,410,52)+wheel(600,410,52)+'</g>';}},
+{id:'cty_sweeper',draw:function(){return sky({clouds:[[60,100,.8],[360,60,.6]]})+city()+road()+'<g '+OL+'>'+
+ E(120,470,90,26,'#BCAAA4','stroke="none" opacity=".8"')+C(60,440,14,'#D7CCC8','stroke="none"')+C(30,410,9,'#D7CCC8','stroke="none"')+
+ R(300,180,320,220,'#FB8C00',20)+R(300,330,320,20,'#FFF')+R(400,140,20,40,'#FFC107',6)+R(392,128,36,18,'#FFEB3B',6)+
+ P('M620 220 H700 Q730 220 736 260 V400 H620 Z','#FFA726')+R(640,240,70,80,'#B3E5FC',8)+C(730,350,10,'#FFF59D')+
+ '<path d="M300 380 L200 420" stroke="#90A4AE" stroke-width="16"/>'+
+ C(190,430,40,'#FDD835')+[0,30,60,90,120,150].map(function(a){a*=Math.PI/180;return '<path d="M'+(190+Math.cos(a)*40).toFixed(0)+' '+(430+Math.sin(a)*40).toFixed(0)+' L'+(190-Math.cos(a)*40).toFixed(0)+' '+(430-Math.sin(a)*40).toFixed(0)+'" stroke="#F57F17" stroke-width="5"/>';}).join('')+
+ wheel(380,420,44)+wheel(670,420,44)+'</g>';}},
+{id:'cty_van',draw:function(){return sky({sx:110,sy:90,clouds:[[350,70,.7]]})+city()+road()+'<g '+OL+'>'+
+ R(80,170,460,240,'#FAFAFA',18)+R(80,320,460,22,'#8D6E63')+T(310,250,0,1)+pbox(-60,-50,120,90)+P('M-60 -50 L-30 -76 H90 L60 -50 Z','#D7B98E')+P('M60 -50 L90 -76 V14 L60 40 Z','#A1887F')+'</g>'+
+ P('M540 200 H630 Q670 200 690 240 L730 320 V410 H540 Z','#FAFAFA')+P('M560 222 H626 L676 312 H560 Z','#B3E5FC')+R(720,350,24,40,'#B0BEC5',6)+C(718,340,10,'#FFF59D')+
+ 
+ wheel(190,420,46)+wheel(600,420,46)+'</g>';}},
+{id:'cty_double',draw:function(){return sky({sky:'#B3E5FC',sx:700,sy:90})+
+ R(60,90,90,380,'#BCAAA4')+P('M50 90 L105 20 L160 90 Z','#8D6E63')+C(105,150,32,'#FFF8E1','stroke="#5D4037" stroke-width="6"')+'<path d="M105 150 V130 M105 150 H122" stroke="#5D4037" stroke-width="5" stroke-linecap="round"/>'+
+ road()+'<g '+OL+'>'+
+ R(180,110,580,300,'#D32F2F',28)+R(180,250,580,18,'#B71C1C')+
+ [200,300,400,500,600].map(function(x){return win(x,136,84,80)+win(x,284,84,70);}).join('')+R(700,136,44,80,'#B3E5FC',8)+R(700,284,44,110,'#B3E5FC',8)+
+ R(750,360,16,30,'#FFF59D',5)+wheel(290,415,48)+wheel(650,415,48)+'</g>';}},
+{id:'cty_trolley',draw:function(){return sky({clouds:[[60,130,.8],[380,110,.6]]})+wire(60)+city()+R(0,440,800,32,'#8BC34A')+R(0,470,800,130,'#9E9E9E')+rails()+'<g '+OL+'>'+
+ '<path d="M360 160 L410 64 L460 160" fill="none" stroke="#37474F" stroke-width="8"/>'+R(380,56,60,10,'#37474F')+
+ R(60,160,680,320,'#2E7D32',40)+R(60,380,680,24,'#FFCA28')+R(90,170,620,30,'#FFCA28',12)+
+ [110,230,350,470].map(function(x){return win(x,220,96,110);}).join('')+R(600,220,100,240,'#B3E5FC',10)+'<path d="M650 220 V460" stroke="#37474F" stroke-width="5"/>'+
+ C(708,420,10,'#FFF59D')+wheel(180,500,30)+wheel(300,500,30)+wheel(520,500,30)+wheel(640,500,30)+'</g>';}},
+{id:'cty_school',draw:function(){return sky({sx:110,sy:90,clouds:[[340,70,.7],[580,60,.6]]})+P('M440 470 V250 L580 180 L720 250 V470 Z','#EF9A9A')+P('M420 260 L580 170 L740 260','none','stroke="#C62828" stroke-width="20" stroke-linecap="round"')+R(555,380,50,90,'#6D4C41')+R(480,290,50,50,'#FFF59D')+R(630,290,50,50,'#FFF59D')+road()+'<g '+OL+'>'+
+ R(40,200,560,210,'#FFC107',22)+P('M600 260 H690 Q720 260 730 300 L740 410 H600 Z','#FFC107')+R(40,340,700,16,'#212121')+R(40,380,700,12,'#212121')+
+ [70,170,270,370,470].map(function(x){return R(x,224,82,84,'#B3E5FC',10);}).join('')+kidHead(111,280,'#6D4C41')+kidHead(211,280,'#FFB300')+kidHead(311,280,'#212121')+kidHead(411,280,'#E65100')+
+ R(616,276,70,60,'#B3E5FC',8)+C(736,320,10,'#FFF59D')+
+ wheel(160,415,48)+wheel(620,415,48)+'</g>';}}
+];
+MT.forEach(function(p){p.svg=p.draw();});CTY.forEach(function(p){p.svg=p.draw();});EM.forEach(function(p){p.svg=p.draw();});AIR.forEach(function(p){p.svg=p.draw();});WAT.forEach(function(p){p.svg=p.draw();});
 /* picture sets (only finished sets are listed; others stay in art-src until ready) */
-var SETS=[{id:'trucks',name:'Trucks & Planes',col:'#0288D1',pics:PICS},{id:'monster',name:'Monster Trucks',col:'#8E24AA',pics:MT},{id:'emergency',name:'Emergency',col:'#D32F2F',pics:EM},{id:'air',name:'Air Vehicles',col:'#00897B',pics:AIR},{id:'water',name:'Water Vehicles',col:'#283593',pics:WAT}];
+var SETS=[{id:'trucks',name:'Trucks & Planes',col:'#0288D1',pics:PICS},{id:'monster',name:'Monster Trucks',col:'#8E24AA',pics:MT},{id:'emergency',name:'Emergency',col:'#D32F2F',pics:EM},{id:'air',name:'Air Vehicles',col:'#00897B',pics:AIR},{id:'water',name:'Water Vehicles',col:'#283593',pics:WAT},{id:'city',name:'City Vehicles',col:'#EF6C00',pics:CTY}];
 /* ---------- storage ---------- */
 function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
