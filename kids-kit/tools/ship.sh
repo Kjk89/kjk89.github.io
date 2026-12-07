@@ -4,12 +4,12 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: ./kids-kit/tools/ship.sh <owen-puzzles|mason-vehicles> [commit-message]" >&2
+  echo "usage: ./kids-kit/tools/ship.sh <vehicle-play|owen-puzzles|mason-vehicles> [commit-message]" >&2
   exit 2
 }
 
 GAME="${1:-}"
-[[ "$GAME" == "owen-puzzles" || "$GAME" == "mason-vehicles" ]] || usage
+[[ "$GAME" == "vehicle-play" || "$GAME" == "owen-puzzles" || "$GAME" == "mason-vehicles" ]] || usage
 SHIFT_MSG="${2:-}"
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -58,7 +58,13 @@ elif [[ -n "$OLD" ]]; then
 else
   NEW_CACHE="${GAME}-v1"
 fi
-node kids-kit/tools/write-sw.js "$GAME" "$NEW_CACHE"
+if [[ "$GAME" == "owen-puzzles" || "$GAME" == "mason-vehicles" ]]; then
+  # These folders are only redirects into Vehicle Play now; keep their redirect worker, just bump its cache.
+  sed -i "s/^var CACHE='[^']*';/var CACHE='${NEW_CACHE}';/" "$SW"
+  echo "wrote $SW (redirect worker) CACHE=$NEW_CACHE"
+else
+  node kids-kit/tools/write-sw.js "$GAME" "$NEW_CACHE"
+fi
 echo "cache $OLD -> $NEW_CACHE"
 
 # Smoke tests against a local server of the repo root.
@@ -94,13 +100,16 @@ cleanup
 trap - EXIT
 
 # Stage only this game's published files plus the kit if it changed.
-git add -A "$GAME/index.html" "$GAME/sw.js" "$GAME/manifest.webmanifest" "$GAME/icon.svg" "$GAME/kit"
+# (whole folder, so mode subfolders like vehicle-play/puzzles/ ship too; .gitignore still applies)
+git add -A "$GAME"
 [[ -f "$GAME/README.md" ]] && git add "$GAME/README.md"
 # kit + tests (never screenshots or node_modules; those are gitignored)
 git add kids-kit
 # If the repo root README mentions the kit, include it when changed.
 [[ -f README.md ]] && git add README.md || true
 [[ -f .gitignore ]] && git add .gitignore || true
+# Site root redirect page (points at vehicle-play/ since 2026-12-07) -- index.html stage
+[[ -f index.html ]] && git add index.html || true
 
 if git diff --cached --quiet; then
   echo "FAIL: nothing to commit (cache bump should have changed sw.js)" >&2

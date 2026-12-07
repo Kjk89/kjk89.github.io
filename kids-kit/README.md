@@ -1,8 +1,12 @@
 # kids-kit
 
-Shared pieces for Owen's Puzzles and Mason's Vehicles: the kid lock and full-screen helper, the offline service-worker template, tests, and the one-command publish script.
+Shared pieces for Vehicle Play (and the old owen-puzzles / mason-vehicles redirect folders): the kid lock and full-screen helper, the offline service-worker template, tests, and the one-command publish script.
 
 The canonical files live here. At ship time, `lock.js` and `lock.css` are copied into each game's `kit/` folder. Games load `./kit/lock.js` so the game's own service worker can cache them. (A GitHub Pages worker in `/owen-puzzles/` or `/mason-vehicles/` cannot control `/kids-kit/`, so the games do not load this folder at runtime.)
+
+## Since 2026-12-07
+
+The two games are one app, `vehicle-play/` (home + `puzzles/` + `vehicles/` modes). `owen-puzzles/` and `mason-vehicles/` only redirect old icons. ship.sh accepts `vehicle-play`, `owen-puzzles`, `mason-vehicles` and stages the whole game folder (so mode subfolders ship). write-sw.js also caches every subfolder that has an index.html. The worker template now caches each page under its own address and only clears older caches with its own name prefix (it used to clear every other cache on the site, including the other game's). Tests: `run.js vehicle-play` runs vplay.js (home, lock across pages, carry-over, mashing, offline) plus owen.js on `puzzles/` and mason.js on `vehicles/`; `run.js owen-puzzles|mason-vehicles` runs redirect.js (and upgrade.js on a local URL in full mode).
 
 ## Commands (from the repo root)
 
