@@ -1,4 +1,6 @@
 # Mason's Vehicles
+
+**MOVED 2026-12-07:** this game is now the vehicles mode of Vehicle Play (`../vehicle-play/vehicles/index.html`, live https://kjk89.github.io/vehicle-play/). This folder only holds a tiny redirect page (index.html) that sends old home-screen icons to `/vehicle-play/vehicles/`, its own redirect worker (sw.js: network-first pages, also saves Vehicle Play so the old icon works offline; ship.sh bumps only its cache name), and a manifest renamed "Vehicle Play" with scope `/`. Do not put game code back here; edit `vehicle-play/vehicles/` and see `vehicle-play/README.md`. Everything below is the history of the standalone game, kept for reference.
 Live: https://kjk89.github.io/mason-vehicles/  (GitHub repo Kjk89/kjk89.github.io, user Pages site; game in /mason-vehicles/ only — do not change owen-puzzles/ or the root redirect)
 
 A tap-and-play vehicle game for a two-year-old. No ads, no paywalls, no accounts, no tracking, no outside requests. Works offline. Huge tap targets, no reading needed. Gentle sounds made in code, with a mute button.
