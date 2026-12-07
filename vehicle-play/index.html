@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7E57C2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Vehicle Play</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<script>/* #puzzles or #vehicles opens that game straight away (used by the old icons) */
+(function(){function r(){var h=(location.hash||'').slice(1).toLowerCase();if(h==='puzzles'||h==='vehicles')location.replace('./'+h+'/');}r();window.addEventListener('hashchange',r);})();</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#81D4FA;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.hidden{display:none!important}
+#app{position:fixed;left:0;top:0;right:0;bottom:0;background:linear-gradient(#81D4FA,#E1F5FE 72%,#C5E1A5)}
+#corner{position:absolute;right:12px;top:12px;display:flex;gap:12px;z-index:20}
+.iconbtn{width:76px;height:76px;border-radius:50%;border:none;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2);padding:12px;flex:0 0 auto}
+.iconbtn svg{width:100%;height:100%;display:block}
+.iconbtn:active{transform:scale(.93)}
+.lockbtn{background:#FFF3E0;box-shadow:0 5px 0 #E65100}
+body.locked .lockbtn{display:none!important}
+#modes{position:absolute;left:0;top:0;right:0;bottom:0;padding-top:70px;display:flex;align-items:center;justify-content:center;gap:6vmin}
+.mode{--s:min(42vw,calc(100vh - 210px));width:var(--s);height:var(--s);border:10px solid #fff;border-radius:40px;padding:0;overflow:hidden;background:#fff;box-shadow:0 10px 0 rgba(0,0,0,.2);animation:bob 2.6s ease-in-out infinite;flex:0 0 auto}
+.mode svg{width:100%;height:100%;display:block;pointer-events:none}
+#goVehicles{animation-delay:-1.3s}
+.mode:active,.mode.tap{animation:none;transform:scale(.92)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+@media (orientation:portrait){#modes{flex-direction:column;padding-top:90px}.mode{--s:min(78vw,calc((100vh - 270px)/2))}}
+@media (max-width:700px),(max-height:500px){.iconbtn{width:64px;height:64px;padding:10px}#corner{gap:10px}.mode{border-width:8px;border-radius:30px}}
+</style>
+<link rel="stylesheet" href="kit/lock.css">
+</head>
+<body>
+<div id="app">
+  <div id="corner">
+    <button class="iconbtn lockbtn" id="lockMain" aria-label="full screen lock"></button>
+    <button class="iconbtn" id="sndMain" aria-label="sound"></button>
+  </div>
+  <div id="modes">
+    <button class="mode" id="goPuzzles" data-go="puzzles" aria-label="puzzles"><svg viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#B39DDB"/>
+      <circle cx="40" cy="38" r="5" fill="#fff" opacity=".8"/><circle cx="170" cy="178" r="6" fill="#fff" opacity=".8"/><circle cx="20" cy="150" r="4" fill="#fff" opacity=".8"/>
+      <rect x="99" y="47" width="62" height="62" rx="3" fill="#9575CD" stroke="#fff" stroke-width="3" stroke-dasharray="8 6"/>
+      <g stroke="#37474F" stroke-width="3.5" stroke-linejoin="round">
+        <rect x="34" y="112" width="65" height="65" rx="4" fill="#66BB6A"/>
+        <rect x="99" y="112" width="65" height="65" rx="4" fill="#EF5350"/>
+        <rect x="34" y="47" width="65" height="65" rx="4" fill="#42A5F5"/>
+        <circle cx="66.5" cy="112" r="11" fill="#42A5F5"/>
+        <circle cx="99" cy="144.5" r="11" fill="#66BB6A"/>
+        <circle cx="131.5" cy="112" r="11" fill="#EF5350"/>
+        <circle cx="99" cy="79.5" r="11" fill="#42A5F5"/>
+      </g>
+      <rect x="56.5" y="99" width="20" height="13" fill="#42A5F5"/><rect x="86" y="134.5" width="13" height="20" fill="#66BB6A"/><rect x="121.5" y="112" width="20" height="13" fill="#EF5350"/><rect x="86" y="69.5" width="13" height="20" fill="#42A5F5"/>
+      <g transform="translate(116 14) rotate(14)" stroke="#37474F" stroke-width="3.5" stroke-linejoin="round">
+        <path d="M0 0 H65 V65 H43.5 A11 11 0 0 0 21.5 65 H0 V43.5 A11 11 0 0 0 0 21.5 Z" fill="#FFCA28"/>
+        <circle cx="46" cy="18" r="6" fill="#fff" stroke="none" opacity=".7"/>
+      </g>
+      <g fill="#FFF59D"><path d="M178 24 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z"/><path d="M28 18 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3z"/></g>
+    </svg></button>
+    <button class="mode" id="goVehicles" data-go="vehicles" aria-label="vehicles"><svg viewBox="0 0 200 200">
+      <rect width="200" height="200" fill="#81D4FA"/>
+      <circle cx="160" cy="38" r="20" fill="#FFD54F" stroke="#FFB300" stroke-width="4"/>
+      <g fill="#fff"><circle cx="40" cy="44" r="14"/><circle cx="58" cy="38" r="18"/><circle cx="76" cy="46" r="12"/><rect x="40" y="44" width="36" height="14"/></g>
+      <rect y="138" width="200" height="16" fill="#8BC34A"/><rect y="152" width="200" height="48" fill="#607D8B"/>
+      <path d="M0 178 H200" stroke="#FFEB3B" stroke-width="6" stroke-dasharray="22 16"/>
+      <g transform="translate(4 18) scale(1.92)" stroke="#37474F" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="10" y="48" width="52" height="24" rx="4" fill="#E53935"/>
+        <path d="M62 72 V50 L80 50 L88 66 V72 Z" fill="#E53935"/>
+        <rect x="66" y="54" width="14" height="10" rx="2" fill="#B3E5FC"/>
+        <rect x="14" y="54" width="16" height="10" rx="2" fill="#FFD54F"/>
+        <rect x="34" y="42" width="36" height="8" rx="2" fill="#FFC107"/>
+        <circle cx="28" cy="74" r="8" fill="#263238"/><circle cx="28" cy="74" r="3.5" fill="#CFD8DC"/>
+        <circle cx="70" cy="74" r="8" fill="#263238"/><circle cx="70" cy="74" r="3.5" fill="#CFD8DC"/>
+        <rect x="22" y="36" width="14" height="8" rx="2" fill="#FFEB3B"/><circle cx="29" cy="32" r="4" fill="#F44336"/>
+      </g>
+    </svg></button>
+  </div>
+</div>
+<div id="resume" class="hidden"><button id="resumeBtn" aria-label="play"></button></div>
+<div id="unlock" aria-label="grown-up unlock: hold 3 seconds"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="#fff"/><circle class="ring" cx="26" cy="26" r="22"/><rect x="17" y="24" width="18" height="14" rx="3" fill="#546E7A"/><path d="M20 24 V19 A6 6 0 0 1 32 19 V24" fill="none" stroke="#546E7A" stroke-width="3.5"/></svg></div>
+<script>/* Vehicle Play: one lock + one mute for the whole app (first run copies the old games' settings) */(function(){try{var L=localStorage;function g(k){var v=L.getItem(k);return v===null?null:JSON.parse(v);}if(L.getItem('vp_lock')===null)L.setItem('vp_lock',JSON.stringify(g('op_lock')===true||g('mv_lock')===true));if(L.getItem('vp_snd')===null)L.setItem('vp_snd',JSON.stringify(!(g('op_snd')===false||g('mv_snd')===false)));}catch(e){}})();</script>
+<script src="kit/lock.js"></script>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var I={
+  lockFs:'<svg viewBox="0 0 48 48"><path d="M4 15 V4 H15 M33 4 H44 V15 M44 33 V44 H33 M15 44 H4 V33" fill="none" stroke="#E65100" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="15" y="22" width="18" height="14" rx="3" fill="#E65100"/><path d="M18.5 22 V18 A5.5 5.5 0 0 1 29.5 18 V22" fill="none" stroke="#E65100" stroke-width="3.5"/></svg>',
+  sndOn:'<svg viewBox="0 0 48 48"><path d="M8 18 H16 L28 10 V38 L16 30 H8 Z" fill="#1565C0"/><path d="M33 18 Q38 24 33 30 M38 12 Q48 24 38 36" fill="none" stroke="#1565C0" stroke-width="4" stroke-linecap="round"/></svg>',
+  sndOff:'<svg viewBox="0 0 48 48"><path d="M8 18 H16 L28 10 V38 L16 30 H8 Z" fill="#90A4AE"/><path d="M34 16 L44 32 M44 16 L34 32" stroke="#E53935" stroke-width="4" stroke-linecap="round"/></svg>',
+  play:'<svg viewBox="0 0 48 48"><path d="M16 10 L38 24 L16 38 Z" fill="#fff"/></svg>'
+};
+/* ---------- gentle sounds made in code ---------- */
+var ac=null,soundOn=load('vp_snd',true)!==false;
+function armAudio(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A();}if(ac&&ac.state==='suspended')ac.resume();}catch(e){}}
+function tone(f,start,dur,type,vol,to){if(!soundOn||!ac)return;try{var t=ac.currentTime+start,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(Math.max(1,to),t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05);}catch(e){}}
+var sfx={
+  pick:function(){tone(520,0,.09,'sine',.12,760);},
+  puzzles:function(){[523,659,784].forEach(function(f,i){tone(f,i*.09,.2,'triangle',.14);});},
+  vehicles:function(){tone(392,0,.16,'square',.05);tone(392,.22,.22,'square',.05);}
+};
+function renderSound(){$('sndMain').innerHTML=soundOn?I.sndOn:I.sndOff;}
+$('sndMain').addEventListener('click',function(){armAudio();soundOn=!soundOn;save('vp_snd',soundOn);renderSound();sfx.pick();});
+renderSound();
+/* ---------- the two big picture buttons ---------- */
+var going=false;
+function go(mode){
+  if(going)return;going=true;armAudio();if(sfx[mode])sfx[mode]();
+  var b=$(mode==='puzzles'?'goPuzzles':'goVehicles');if(b)b.classList.add('tap');
+  setTimeout(function(){location.replace('./'+mode+'/');},260);
+}
+Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(b){b.addEventListener('click',function(){go(b.getAttribute('data-go'));});});
+window.addEventListener('pageshow',function(){going=false;Array.prototype.forEach.call(document.querySelectorAll('.mode'),function(b){b.classList.remove('tap');});});
+/* ---------- full screen + kid lock (kids-kit) ---------- */
+$('lockMain').innerHTML=I.lockFs;$('resumeBtn').innerHTML=I.play;
+var lock=KidsKit.lock.init({
+  storageKey:'vp_lock',
+  historyKey:'vp',
+  buttons:['lockMain'],
+  hideSizeButtonsWhenLocked:false,
+  allowInputSelect:false,
+  scrollAllow:'',
+  preventGestures:true,
+  onLockNow:function(){armAudio();sfx.pick();},
+  onResume:function(){armAudio();},
+  onUnlock:function(){sfx.pick();}
+});
+window.__vplay={go:go,isLocked:function(){return lock.isLocked();},soundOn:function(){return soundOn;},setLocked:function(v){lock.setLocked(v);}};
+KidsKit.registerSW({localhost:true});
+})();
+</script>
+</body>
+</html>
