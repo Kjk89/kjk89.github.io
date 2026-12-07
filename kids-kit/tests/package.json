@@ -1,8 +1,10 @@
 {
   "name": "kids-kit-tests",
   "private": true,
-  "description": "Smoke and full tests for Owen's Puzzles and Mason's Vehicles",
+  "description": "Smoke and full tests for Vehicle Play and the old-link redirects",
   "scripts": {
+    "smoke:vplay": "node run.js vehicle-play smoke",
+    "full:vplay": "node run.js vehicle-play full",
     "smoke:owen": "node run.js owen-puzzles smoke",
     "smoke:mason": "node run.js mason-vehicles smoke",
     "full:owen": "node run.js owen-puzzles full",

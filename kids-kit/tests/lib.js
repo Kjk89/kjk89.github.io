@@ -29,7 +29,10 @@ function contextOpts(w, h) {
 async function attach(page, baseUrl) {
   const errs = [], ext = [];
   page.on('pageerror', e => errs.push(String(e.message || e)));
-  page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  page.on('console', m => {
+    // about:blank is only used by tests as a stepping stone between navigations; its storage-denied note is not a game error.
+    if (m.type() === 'error' && !(m.location() && m.location().url === 'about:blank' && /localStorage/.test(m.text()))) errs.push(m.text());
+  });
   page.on('request', r => {
     try {
       if (new URL(r.url()).origin !== new URL(baseUrl).origin) ext.push(r.url());
@@ -75,7 +78,7 @@ async function holdUnlock(page, cdp, ms) {
 
 function fail(bad) {
   if (bad.length) {
-    console.log('FAIL\n' + bad.join('\n'));
+    console.log('FAIL\n' + bad.map(b => b.length > 600 ? b.slice(0, 600) + ' ...' : b).join('\n'));
     process.exit(1);
   }
 }

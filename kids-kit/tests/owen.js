@@ -266,4 +266,4 @@ async function run(browser, url, mode, shotDir) {
   return bad;
 }
 
-module.exports = { run };
+module.exports = { run, V6_STARS };

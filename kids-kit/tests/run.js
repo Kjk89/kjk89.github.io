@@ -3,7 +3,11 @@
 /**
  * Run kids-game tests.
  *
- *   node kids-kit/tests/run.js <owen-puzzles|mason-vehicles> <smoke|full> [url] [shotdir]
+ *   node kids-kit/tests/run.js <vehicle-play|owen-puzzles|mason-vehicles> <smoke|full> [url] [shotdir]
+ *
+ * vehicle-play runs the home-screen checks plus owen.js (url+'puzzles/') and mason.js (url+'vehicles/').
+ * owen-puzzles / mason-vehicles run redirect.js (old icons land in the right mode, online and offline;
+ * full mode on a local URL also runs upgrade.js: a stale installed copy updates and redirects).
  *
  * smoke: 2 tablet sizes (1280x800, 800x1280), Silk UA + touch; load, lock/unlock,
  *        one core interaction, offline reload. Used by ship.sh.
@@ -18,8 +22,8 @@ const { loadPlaywright, fail, ensureDir } = require('./lib');
 
 const game = process.argv[2];
 const mode = process.argv[3] || 'smoke';
-if (!game || !['owen-puzzles', 'mason-vehicles'].includes(game) || !['smoke', 'full'].includes(mode)) {
-  console.error('usage: node kids-kit/tests/run.js <owen-puzzles|mason-vehicles> <smoke|full> [url] [shotdir]');
+if (!game || !['vehicle-play', 'owen-puzzles', 'mason-vehicles'].includes(game) || !['smoke', 'full'].includes(mode)) {
+  console.error('usage: node kids-kit/tests/run.js <vehicle-play|owen-puzzles|mason-vehicles> <smoke|full> [url] [shotdir]');
   process.exit(2);
 }
 const url = process.argv[4] || `https://kjk89.github.io/${game}/`;
@@ -27,11 +31,12 @@ const shotDir = process.argv[5] || path.join(__dirname, 'shots', `${game}-${mode
 
 (async () => {
   const { chromium } = loadPlaywright();
-  const suite = game === 'owen-puzzles' ? require('./owen') : require('./mason');
+  // vehicle-play = the combined app (home + both modes); the old folders are now redirects into it.
+  const suite = game === 'vehicle-play' ? require('./vplay') : require('./redirect');
   ensureDir(shotDir);
   const browser = await chromium.launch();
   console.log(`TEST ${game} ${mode} ${url}`);
-  const bad = await suite.run(browser, url, mode, shotDir);
+  const bad = await suite.run(browser, url, mode, shotDir, game);
   await browser.close();
   if (bad.length) fail(bad);
   console.log(`PASS ${game} ${mode}`);
