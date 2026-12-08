@@ -7,7 +7,7 @@
  * Each size: load, no errors / outside requests, voice clips decode, one full
  * sight-word round by real touch taps (with one gentle wrong tap), one letter
  * traced by touch along its road, grown-up name -> name tracing, mute, lock,
- * Back trap, 3 s unlock, multi-finger mash. Then an offline reload check.
+ * Back trap, 3 s unlock, multi-finger mash. v3 per size: picture pop-up, sticker, letter sounds, read-a-sentence, sticker book. Then offline, wrong-car, cache scope and the v3 word-list checks.
  */
 const path = require('path');
 const KIT = path.resolve(__dirname, '../../kids-kit/tests');
@@ -41,6 +41,38 @@ async function traceCurrent(page, cdp) {
     await page.waitForTimeout(250);
   }
   return (await st(page)).t.done;
+}
+
+
+const tokId = t => { t = t.toLowerCase(); return (['car','bus','truck','train','boat','plane','dog','dogs','cat','ball','sun','house','fish'].includes(t) ? 'nw_' : 'w_') + t; };
+// v3: read one sentence by tapping every word in order (a wrong-order tap first must not count)
+async function readOne(page, cdp, tag, bad) {
+  const vp = page.viewportSize();
+  await page.waitForFunction(() => window.__rs.read().sent, null, { timeout: 4000 }).catch(() => {});
+  const r0 = await page.evaluate(() => window.__rs.read());
+  if (!r0.sent || r0.toks.length < 3) { bad.push(`${tag} read: no sentence (${JSON.stringify(r0)})`); return false; }
+  for (let i = 0; i < r0.toks.length; i++) {
+    const bb = await (await page.$(`#rToks .rtok[data-i="${i}"]`)).boundingBox();
+    if (!bb || bb.width < 56 || bb.height < 56) bad.push(`${tag} read: word tile too small`);
+    else if (bb.x < -1 || bb.x + bb.width > vp.width + 1 || bb.y + bb.height > vp.height + 1) bad.push(`${tag} read: word tile off screen (${Math.round(bb.x)},${Math.round(bb.width)})`);
+  }
+  if (!await page.$('#rPic svg')) bad.push(`${tag} read: no picture`);
+  await tapEl(page, cdp, `#rToks .rtok[data-i="1"]`);
+  if ((await page.evaluate(() => window.__rs.read())).tok !== 0) bad.push(`${tag} read: tapping out of order moved on`);
+  for (let i = 0; i < r0.toks.length; i++) {
+    await tapEl(page, cdp, `#rToks .rtok[data-i="${i}"]`);
+    const r = await page.evaluate(() => window.__rs.read());
+    if (r.tok !== i + 1) bad.push(`${tag} read: tap ${i} -> tok ${r.tok}`);
+    const lit = await page.$$eval('#rToks .rtok.done, #rToks .rtok.lit', e => e.length);
+    if (lit < i + 1) bad.push(`${tag} read: word ${i} did not light up (${lit})`);
+    await page.waitForTimeout(120);
+  }
+  const hd = await page.evaluate(() => window.__rs.heard());
+  for (const t of r0.toks) if (!hd.some(x => Array.isArray(x) && x.length === 1 && x[0] === tokId(t))) bad.push(`${tag} read: word "${t}" not spoken`);
+  const whole = await page.waitForFunction(k => window.__rs.heard().some(x => Array.isArray(x) && x.length === 1 && x[0] === 's_' + k), r0.key, { timeout: 12000 }).then(() => true, () => false);
+  if (!whole) bad.push(`${tag} read: whole sentence not read at the end`);
+  await page.waitForFunction(() => { const r = window.__rs.read(); return !r.busy; }, null, { timeout: 12000 }).catch(() => {});
+  return true;
 }
 
 async function mash(page, cdp, ms) {
@@ -99,9 +131,24 @@ async function runViewport(browser, w, h, bad) {
       await page.waitForTimeout(300);
     }
     const before = s.g.parked;
-    await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
+    const tgt = s.g.target;
+    await tapEl(page, cdp, `#gStage .car[data-word="${tgt}"]`);
     await page.waitForFunction(b => { const x = window.__rs.state(); return x.g.parked > b || x.win; }, before, { timeout: 5000 }).catch(() => {});
-    await page.waitForFunction(() => { const x = window.__rs.state(); return x.win || !x.g.busy; }, null, { timeout: 5000 }).catch(() => {});
+    // v3: a picture + short sentence pops up, the sight word highlighted, and the sentence is spoken
+    if (k < 2 || mode === 'full') {
+      const opened = await page.waitForFunction(() => window.__rs.pop().open, null, { timeout: 4000 }).then(() => true, () => false);
+      const pp = await page.evaluate(() => window.__rs.pop());
+      if (!opened) bad.push(`${tag} no picture pop-up after the right word "${tgt}"`);
+      else {
+        if (pp.pics < 1) bad.push(`${tag} pop-up has no picture`);
+        if (!pp.hi.some(x => x.toLowerCase() === tgt.toLowerCase())) bad.push(`${tag} pop-up did not highlight "${tgt}" (hi=${pp.hi})`);
+        if (!pp.words.some(x => x.toLowerCase() === tgt.toLowerCase()) || pp.words.length < 3) bad.push(`${tag} pop-up sentence odd: ${pp.words}`);
+        const hd = await page.evaluate(() => window.__rs.heard());
+        if (!hd.some(x => Array.isArray(x) && x.length === 1 && /^s_/.test(x[0]))) bad.push(`${tag} sentence clip not spoken for "${tgt}"`);
+        if (w === 1280 && h === 800 && k === 0) await page.screenshot({ path: path.join(shotDir, `picture-popup-${tag}.png`) });
+      }
+    }
+    await page.waitForFunction(() => { const x = window.__rs.state(); return x.win || !x.g.busy; }, null, { timeout: 12000 }).catch(() => {});
     s = await st(page);
     if (s.win) break;
   }
@@ -111,11 +158,18 @@ async function runViewport(browser, w, h, bad) {
   if (rights < 4) bad.push(`${tag} mastery not tracked (right=${rights})`);
   if (await page.evaluate(() => !localStorage.getItem('rs_words'))) bad.push(`${tag} rs_words not saved`);
   if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `garage-win-${tag}.png`) });
-  if (s.win) (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winNext'));
+  if (s.win) {
+    // v3: a finished round earns a truck sticker
+    if (!await page.$('#winSticker svg')) bad.push(`${tag} no sticker on the win screen`);
+    if ((await page.evaluate(() => window.__rs.stickers())).length !== 1) bad.push(`${tag} garage round did not earn exactly 1 sticker`);
+    if (w === 1280 && h === 800) { await page.waitForTimeout(1300); await page.screenshot({ path: path.join(shotDir, `sticker-win-${tag}.png`) }); }
+    await page.waitForTimeout(1300); await tapEl(page, cdp, '#winNext');
+  }
   await page.waitForTimeout(500);
   if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `garage-${tag}.png`) });
   const dec = await page.evaluate(() => window.__rs.clips());
-  if (dec.total < 90 || dec.decoded < dec.total * 0.9) bad.push(`${tag} voice clips decoded ${dec.decoded}/${dec.total}`);
+  if (dec.core < 90 || dec.coreDecoded < dec.core * 0.9) bad.push(`${tag} core voice clips decoded ${dec.coreDecoded}/${dec.core}`);
+  if (dec.total < 180) bad.push(`${tag} voice2 clips not loaded (total ${dec.total})`);
   await tapEl(page, cdp, '#gHome');
 
   // ---- Trace the Road: trace one letter by touch ----
@@ -148,6 +202,8 @@ async function runViewport(browser, w, h, bad) {
   s = await st(page);
   if (!ok || !s.win) bad.push(`${tag} tracing A did not finish (stroke=${s.t.stroke} prog=${s.t.prog} win=${s.win})`);
   if (s.stars.t !== 1) bad.push(`${tag} trace star=${s.stars.t}`);
+  if (!(await page.evaluate(() => window.__rs.heard())).some(x => Array.isArray(x) && x[0] === 'l_a' && x[1] === 'ls_a')) bad.push(`${tag} finished A did not say its name and sound`);
+  if ((await page.evaluate(() => window.__rs.stickers())).length !== 2) bad.push(`${tag} finished letter did not earn a sticker`);
   if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `trace-win-${tag}.png`) });
   if (s.win) (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winNext'));
   await page.waitForTimeout(300);
@@ -162,6 +218,11 @@ async function runViewport(browser, w, h, bad) {
       await page.waitForTimeout(250);
       if (!await traceCurrent(page, cdp)) bad.push(`${tag} could not trace ${ch}`);
       await page.waitForTimeout(800);
+      if (ch === '8') {
+        const hd = await page.evaluate(() => window.__rs.heard());
+        if (!hd.some(x => Array.isArray(x) && x.length === 1 && x[0] === 'n_8')) bad.push(`${tag} number 8 did not just say the number`);
+        if (hd.some(x => Array.isArray(x) && x.includes('ls_8'))) bad.push(`${tag} number 8 got a letter sound`);
+      }
       if ((await st(page)).win) (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winAgain'));
     }
   }
@@ -183,12 +244,43 @@ async function runViewport(browser, w, h, bad) {
   await page.waitForTimeout(300);
   for (let i = 0; i < TEST_NAME.first.length; i++) {
     await traceCurrent(page, cdp);
-    await page.waitForTimeout(1500);
+    if (i < TEST_NAME.first.length - 1) await page.waitForFunction(n => { const t = window.__rs.state().t; return t && t.idx === n && !t.done; }, i + 1, { timeout: 12000 }).catch(() => bad.push(`${tag} name did not move to letter ${i + 2}`));
+    else await page.waitForTimeout(1200);
   }
+  { const hd = await page.evaluate(() => window.__rs.heard()), L = TEST_NAME.first.toLowerCase().split('');
+    for (const c of L) if (!hd.some(x => Array.isArray(x) && x.includes('ls_' + c))) bad.push(`${tag} name letter ${c} did not say its sound`); }
   s = await st(page);
   if (!s.win) bad.push(`${tag} name trace did not finish (idx=${s.t.idx})`);
   else (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winAgain'));
   await tapEl(page, cdp, '#pHome');
+
+  // ---- v3: read-a-sentence card, one sentence, and the sticker book (seeded: 6 words learned) ----
+  await page.evaluate(() => { const ws = JSON.parse(localStorage.getItem('rs_words') || '{"intro":8,"w":{}}'); ['the', 'a', 'I', 'see', 'go', 'to'].forEach(x => { ws.w[x] = { r: 3, s: 3, m: 1, n: 3 }; }); ws.intro = Math.max(ws.intro || 4, 8); localStorage.setItem('rs_words', JSON.stringify(ws)); });
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(500);
+  const homeIds = await page.evaluate(() => window.__rs.home());
+  for (const id of ['cardGarage', 'cardTrace', 'cardRead', 'cardBook']) if (!homeIds.includes(id)) bad.push(`${tag} home missing ${id} (${homeIds})`);
+  for (const id of ['#cardRead', '#cardBook', '#bookBtn']) {
+    const bb = await (await page.$(id)).boundingBox();
+    if (!bb || bb.width < 56 || bb.height < 56) bad.push(`${tag} ${id} too small`);
+    else if (bb.x < -1 || bb.y < -1 || bb.x + bb.width > w + 1 || bb.y + bb.height > h + 1) bad.push(`${tag} ${id} off screen`);
+  }
+  if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `home-4cards-${tag}.png`) });
+  await tapEl(page, cdp, '#cardRead');
+  await page.waitForTimeout(400);
+  await readOne(page, cdp, tag, bad);
+  if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `read-sentence-${tag}.png`) });
+  await tapEl(page, cdp, '#rHome');
+  await tapEl(page, cdp, '#bookBtn');
+  await page.waitForTimeout(400);
+  const nStick = await page.$$eval('.sticker', e => e.length), nGot = await page.$$eval('.sticker:not(.locked)', e => e.length);
+  const have = await page.evaluate(() => window.__rs.stickers());
+  if (nStick !== 14 || nGot !== new Set(have).size || nGot < 1) bad.push(`${tag} sticker book shows ${nGot}/${nStick}, stored ${have.length}`);
+  if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `sticker-book-${tag}.png`) });
+  await page.reload({ waitUntil: 'load' });
+  if ((await page.evaluate(() => window.__rs.stickers())).length !== have.length) bad.push(`${tag} stickers not kept after reload`);
+  await tapEl(page, cdp, '#cardBook');
+  await tapEl(page, cdp, '#bHome');
 
   // ---- mute ----
   const snd0 = await page.evaluate(() => window.__rs.soundOn());
@@ -314,6 +406,103 @@ async function cacheScopeCheck(browser, bad) {
   await ctx.close();
 }
 
+// v3: grown-up word list (add / on-off / reset), speech fallback, read-a-sentence round, sentence data and clips
+async function v3Checks(browser, bad) {
+  const ctx = await browser.newContext(contextOpts(1280, 800));
+  const page = await ctx.newPage();
+  const { errs, ext } = await attach(page, url);
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  const cdp = await ctx.newCDPSession(page);
+  // sentence data matches the generator's list, and every clip the app can ask for exists and decodes
+  const fs = require('fs');
+  const disk = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'voice', 'sentences.json'), 'utf8'));
+  const app = await page.evaluate(() => window.__rs.sentences());
+  if (JSON.stringify(disk.map(e => [e.k, e.t])) !== JSON.stringify(app.map(e => [e.k, e.t]))) bad.push('v3: sentences in index.html differ from tools/voice/sentences.json');
+  const miss = await page.evaluate(() => window.__rs.missing());
+  if (miss.length) bad.push('v3: missing voice clips: ' + miss.join(','));
+  await tapEl(page, cdp, '#sndHome'); await tapEl(page, cdp, '#sndHome');
+  const dec = await page.evaluate(() => window.__rs.canDecode(['ls_b', 'ls_x', 's_the', 'nw_truck', 'p_sticker']));
+  if (dec.some(x => !x)) bad.push('v3: new clips do not decode ' + dec);
+  // word list
+  await tapEl(page, cdp, '#gearBtn');
+  let rows = await page.$$eval('#wList .wrow', e => e.length);
+  if (rows !== 40) bad.push(`v3 word list rows=${rows}`);
+  if (!await page.$('#wList .wrow[data-w="the"] .wm')) bad.push('v3 word list shows no mastery');
+  await page.fill('#wNew', 'zebra'); await tapEl(page, cdp, '#wAddBtn');
+  if (!await page.$('#wList .wrow[data-w="zebra"]')) bad.push('v3 added word missing from list');
+  await page.fill('#wNew', 'See'); await tapEl(page, cdp, '#wAddBtn');
+  if (!/already/.test(await page.textContent('#wMsg'))) bad.push('v3 duplicate word not refused');
+  for (const wd of ['the', 'a']) await tapEl(page, cdp, `#wList .wrow[data-w="${wd}"] .tgl`);
+  if (await page.$$eval('#wList .wrow.off', e => e.length) !== 2) bad.push('v3 turning words off did not work');
+  await page.screenshot({ path: path.join(shotDir, 'word-list-1280x800.png') });
+  await tapEl(page, cdp, '#setClose');
+  await page.reload({ waitUntil: 'load' });
+  const wd = await page.evaluate(() => window.__rs.words());
+  if (!wd.custom.includes('zebra') || !wd.off.the || !wd.off.a) bad.push('v3 word list not kept after reload: ' + JSON.stringify([wd.custom, wd.off]));
+  if (await page.evaluate(() => Object.keys(localStorage).some(k => /zebra/.test(localStorage.getItem(k)) && !/^rs_/.test(k)))) bad.push('v3 word stored outside rs_ keys');
+  // play: off words never come up, the added word does (said by the tablet voice or a gentle sound)
+  await tapEl(page, cdp, '#cardGarage');
+  await page.waitForFunction(() => window.__rs.state().g.target, null, { timeout: 6000 }).catch(() => {});
+  let sawZebra = false, turns = 0;
+  for (; turns < 14 && !(sawZebra && turns >= 5); turns++) {
+    const s = await st(page);
+    if (['the', 'a'].some(x => s.g.choices.includes(x))) bad.push(`v3 turned-off word on a car: ${s.g.choices}`);
+    if (s.g.target === 'zebra') {
+      sawZebra = true;
+      if (!await page.$('#gStage .car[data-word="zebra"] svg')) bad.push('v3 zebra car not drawn');
+      const fb = await page.waitForFunction(() => window.__rs.heard().some(x => typeof x === 'string' && /^tts:zebra/.test(x)), null, { timeout: 6000 }).then(() => true, () => false);
+      if (!fb) bad.push('v3 added word had no voice fallback');
+    }
+    const before = s.g.parked;
+    await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
+    await page.waitForFunction(b => { const x = window.__rs.state(); return x.g.parked > b || x.win; }, before, { timeout: 5000 }).catch(() => {});
+    await page.waitForFunction(() => { const x = window.__rs.state(); return x.win || !x.g.busy; }, null, { timeout: 12000 }).catch(() => {});
+    if ((await st(page)).win) break;
+  }
+  if (!sawZebra) bad.push('v3 added word never came up in the garage');
+  await tapEl(page, cdp, (await st(page)).win ? '#winAgain' : '#gHome').catch(() => {});
+  await page.evaluate(() => window.__rs.words()); 
+  // settings: read mode switch, remove, reset list
+  await page.reload({ waitUntil: 'load' });
+  await tapEl(page, cdp, '#gearBtn');
+  await page.evaluate(() => { document.querySelector('input[name=rdm][value=on]').click(); });
+  await tapEl(page, cdp, '#setClose');
+  if (!(await page.evaluate(() => window.__rs.home())).includes('cardRead')) bad.push('v3 grown-up "always on" did not show read card');
+  await tapEl(page, cdp, '#gearBtn');
+  await page.evaluate(() => { document.querySelector('input[name=rdm][value=off]').click(); });
+  await tapEl(page, cdp, '#setClose');
+  if ((await page.evaluate(() => window.__rs.home())).includes('cardRead')) bad.push('v3 read "off" still shows the card');
+  await tapEl(page, cdp, '#gearBtn');
+  await tapEl(page, cdp, '#wList .wrow[data-w="zebra"] .del');
+  if (await page.$('#wList .wrow[data-w="zebra"]')) bad.push('v3 added word not removed');
+  await tapEl(page, cdp, '#rList'); await tapEl(page, cdp, '#rList');
+  if (await page.$$eval('#wList .wrow.off', e => e.length) !== 0) bad.push('v3 reset word list did not turn words on');
+  await tapEl(page, cdp, '#rWords'); await tapEl(page, cdp, '#rWords');
+  if (Object.keys((await page.evaluate(() => window.__rs.words())).w).length) bad.push('v3 reset sight words kept progress');
+  await page.evaluate(() => { document.querySelector('input[name=rdm][value=on]').click(); });
+  await tapEl(page, cdp, '#setClose');
+  // a whole read-a-sentence round (3 sentences): star + sticker
+  const sBefore = (await page.evaluate(() => window.__rs.stickers())).length;
+  await tapEl(page, cdp, '#cardRead');
+  for (let i = 0; i < 3; i++) { await readOne(page, cdp, 'v3 round ' + (i + 1), bad); await page.waitForTimeout(300); }
+  await page.waitForFunction(() => window.__rs.state().win, null, { timeout: 6000 }).catch(() => bad.push('v3 read round did not end with a win'));
+  const sx = await st(page);
+  if (sx.stars.r !== 1) bad.push('v3 read round star=' + sx.stars.r);
+  if ((await page.evaluate(() => window.__rs.stickers())).length !== sBefore + 1 || !await page.$('#winSticker svg')) bad.push('v3 read round sticker missing');
+  await page.screenshot({ path: path.join(shotDir, 'read-win-1280x800.png') });
+  // the word list is a grown-up tool: not reachable while locked
+  await page.waitForTimeout(1300); await tapEl(page, cdp, '#winAgain');
+  await tapEl(page, cdp, '#lockHome');
+  if (await page.$eval('#gearBtn', e => getComputedStyle(e).display !== 'none')) bad.push('v3 gear (word list) visible while locked');
+  const realErrs = errs.filter(e => !/^Ignored attempt to cancel a touch/.test(e));
+  if (realErrs.length) bad.push('v3 errors: ' + realErrs.join(' | '));
+  if (ext.length) bad.push('v3 outside requests: ' + ext.join(' | '));
+  await ctx.close();
+}
+
 async function offlineCheck(browser, bad) {
   const ctx = await browser.newContext(contextOpts(1280, 800));
   const page = await ctx.newPage();
@@ -329,17 +518,17 @@ async function offlineCheck(browser, bad) {
   if (!await page.evaluate(() => !!(window.KidsKit && KidsKit.lock))) bad.push('offline: KidsKit.lock missing');
   if (await page.$$eval('.card', e => e.length) !== 2) bad.push('offline: home missing');
   const audio = await page.evaluate(() => {
-    const ids = ['w_the', 'w_said', 'l_q', 'n_9', 'p_which', 'p_roundwin'];
+    const ids = ['w_the', 'w_said', 'l_q', 'n_9', 'p_which', 'p_roundwin', 's_the', 'ls_b', 'nw_truck', 'p_sticker'];
     return ids.filter(id => window.RS_VOICE && (window.RS_VOICE[id] || '').length > 600).length + '/' + ids.length;
   });
-  if (audio !== '6/6') bad.push('offline audio ' + audio);
+  if (audio !== '10/10') bad.push('offline audio ' + audio);
   const cdp = await ctx.newCDPSession(page);
   await tapEl(page, cdp, '#cardGarage');
   await page.waitForTimeout(1500);
   const s = await st(page);
   if (s.screen !== 'garage' || !s.g.target) bad.push('offline garage did not start');
   const dec = await page.evaluate(() => window.__rs.clips());
-  if (dec.decoded < dec.total * 0.9) bad.push(`offline clips decoded ${dec.decoded}/${dec.total}`);
+  if (dec.coreDecoded < dec.core * 0.9) bad.push(`offline clips decoded ${dec.coreDecoded}/${dec.core}`);
   if (errs.length) bad.push('offline errors: ' + errs.join(' | '));
   if (ext.length) bad.push('offline outside requests: ' + ext.join(' | '));
   await ctx.close();
@@ -356,6 +545,7 @@ async function offlineCheck(browser, bad) {
   }
   await offlineCheck(browser, bad);
   await wrongBounceCheck(browser, bad);
+  await v3Checks(browser, bad);
   await cacheScopeCheck(browser, bad);
   await browser.close();
   fail(bad);

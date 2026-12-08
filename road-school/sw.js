@@ -1,5 +1,5 @@
-var CACHE='road-school-v3';
-var ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./voice.js","./kit/lock.js","./kit/lock.css"];
+var CACHE='road-school-v4';
+var ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./voice.js","./voice2.js","./kit/lock.js","./kit/lock.css"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){var pfx=CACHE.replace(/-v\d+$/,'-v');return Promise.all(ks.filter(function(k){return k!==CACHE&&k.indexOf(pfx)===0;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
