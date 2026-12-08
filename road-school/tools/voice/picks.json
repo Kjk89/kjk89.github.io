@@ -1,0 +1,938 @@
+{
+ "l_a": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/l_a.wav",
+  "heard": "Let's trace big A."
+ },
+ "l_b": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "carrier": "lˈʊk, ",
+  "crop": "crops/l_b.wav",
+  "heard": "bi"
+ },
+ "l_c": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ. ",
+  "crop": "crops/l_c.wav",
+  "heard": "Let's trace big C."
+ },
+ "l_d": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_d.wav",
+  "heard": "di"
+ },
+ "l_e": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_e.wav",
+  "heard": "i"
+ },
+ "l_f": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_f.wav",
+  "heard": "Let's trace big F."
+ },
+ "l_g": {
+  "voice": "af_bella",
+  "speed": 0.8,
+  "carrier": "lˈʊk, ",
+  "crop": "crops/l_g.wav",
+  "heard": "dʒi"
+ },
+ "l_h": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "ˈAʧ.",
+  "heard": "Let's trace big H."
+ },
+ "l_i": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈI!",
+  "heard": "Let's trace. Big. I."
+ },
+ "l_j": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_j.wav",
+  "heard": "dʒeɪ"
+ },
+ "l_k": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_k.wav",
+  "heard": "keɪ"
+ },
+ "l_l": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ. ",
+  "crop": "crops/l_l.wav",
+  "heard": "ɛl"
+ },
+ "l_m": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_m.wav",
+  "heard": "ɛm"
+ },
+ "l_n": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "lˈʊk, ",
+  "crop": "crops/l_n.wav",
+  "heard": "ɛn"
+ },
+ "l_o": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ. ",
+  "crop": "crops/l_o.wav",
+  "heard": "Let's trace big O."
+ },
+ "l_p": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/l_p.wav",
+  "heard": "pi"
+ },
+ "l_q": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ. ",
+  "crop": "crops/l_q.wav",
+  "heard": "kju"
+ },
+ "l_r": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_r.wav",
+  "heard": "ɑr"
+ },
+ "l_s": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "plain",
+  "crop": "crops/l_s.wav",
+  "heard": "ɛs"
+ },
+ "l_t": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "ðə lˈɛɾəɹ, ",
+  "crop": "crops/l_t.wav",
+  "heard": "ti"
+ },
+ "l_u": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "plain",
+  "crop": "crops/l_u.wav",
+  "heard": "ju"
+ },
+ "l_v": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "vˈi!",
+  "heard": "Let's trace big V."
+ },
+ "l_w": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "ph": "dˈʌbᵊljˌu.",
+  "heard": "Let's trace big W."
+ },
+ "l_x": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "plain",
+  "crop": "crops/l_x.wav",
+  "heard": "ɛks"
+ },
+ "l_y": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "plain",
+  "crop": "crops/l_y.wav",
+  "heard": "waɪ"
+ },
+ "l_z": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "ðə lˈɛɾəɹ. ",
+  "crop": "crops/l_z.wav",
+  "heard": "zi"
+ },
+ "ls_a": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈA sˈɛz, ʔˈæ. lˌIk ˈæpəl.",
+  "heard": "æ"
+ },
+ "ls_b": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "ph": "bˈi sˈɛz, b. lˌIk bˈɔl.",
+  "heard": "b"
+ },
+ "ls_c": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "sˈi sˈɛz k, lˌIk kˈæt.",
+  "heard": "k"
+ },
+ "ls_d": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "ph": "dˈi sˈɛz d, lˌIk dˈɑɡ.",
+  "heard": "d"
+ },
+ "ls_e": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈi sˈɛz, ˈɛ. lˌIk ˈɛɡ.",
+  "heard": "ɛ"
+ },
+ "ls_f": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛf sˈɛz fə, lˌIk fˈɪʃ.",
+  "heard": "fɜ"
+ },
+ "ls_g": {
+  "voice": "af_bella",
+  "speed": 0.8,
+  "ph": "ʤˈi sˈɛz ɡ, lˌIk ɡˈOt.",
+  "heard": "g"
+ },
+ "ls_h": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈAʧ sˈɛz hᵊ, lˌIk hˈæt.",
+  "heard": "hə"
+ },
+ "ls_i": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "ˈI sˈɛz, ˈɪ. lˌIk ˈɪɡlu.",
+  "heard": "ɪ"
+ },
+ "ls_j": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "ph": "ʤˈA sˈɛz ʤᵊ, lˌIk ʤˈæm.",
+  "heard": "dʒə"
+ },
+ "ls_k": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "kˈA sˈɛz k, lˌIk kˈIt.",
+  "heard": "k"
+ },
+ "ls_l": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛl sˈɛz lə, lˌIk lˈIən.",
+  "heard": "lɪ"
+ },
+ "ls_m": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛm sˈɛz m, lˌIk mˈun.",
+  "heard": "m"
+ },
+ "ls_n": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛn sˈɛz n, lˌIk nˈɛst.",
+  "heard": "n"
+ },
+ "ls_o": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈO sˈɛz ˈɑ, lˌIk ˈɑktəpəs.",
+  "heard": "ɑ"
+ },
+ "ls_p": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "pˈi sˈɛz, pᵊ. lˌIk pˈɪɡ.",
+  "heard": "pə"
+ },
+ "ls_q": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "kjˈu sˈɛz, kwᵊ. lˌIk kwˈin.",
+  "crop": "crops/ls_q.wav",
+  "carrier": "name clip + \"sˈɛz, kwᵊ. lˌIk kwˈin.\"",
+  "heard": "kwɜ",
+  "name_heard": "kju",
+  "hiss_ms": null,
+  "by": "recognizer"
+ },
+ "ls_r": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɑɹ sˈɛz ɹ, lˌIk ɹˈæbɪt.",
+  "heard": "r"
+ },
+ "ls_s": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛs sˈɛz, sˈs... lˌIk sˈʌn.",
+  "crop": "crops/ls_s.wav",
+  "carrier": "name clip + \"sˈɛz, sˈs... lˌIk sˈʌn.\"",
+  "heard": "ss",
+  "name_heard": "ɛs",
+  "hiss_ms": 100,
+  "by": "recognizer"
+ },
+ "ls_t": {
+  "voice": "af_sarah",
+  "speed": 0.8,
+  "ph": "tˈi sˈɛz t, lˌIk tˈɑp.",
+  "heard": "t"
+ },
+ "ls_u": {
+  "voice": "af_sarah",
+  "speed": 0.8,
+  "ph": "jˈu sˈɛz ʔˈʌ, lˌIk ˈʌp.",
+  "heard": "ʌ"
+ },
+ "ls_v": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "vˈi sˈɛz v, lˌIk vˈæn.",
+  "heard": "v"
+ },
+ "ls_w": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "dˈʌbᵊljˌu sˈɛz wə, lˌIk wˈɛb.",
+  "heard": "wə"
+ },
+ "ls_x": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛks sˈɛz ks, lˌIk bˈɑks.",
+  "heard": "ks"
+ },
+ "ls_y": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "wˈI sˈɛz jᵊ, lˌIk jˈɛs.",
+  "heard": "jø"
+ },
+ "ls_z": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "zˈi sˈɛz z, lˌIk zˈu.",
+  "heard": "z"
+ },
+ "lso_a": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ʔˈæ. lˌIk ˈæpəl."
+ },
+ "lso_b": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "ph": "b. lˌIk bˈɔl."
+ },
+ "lso_c": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "k, lˌIk kˈæt."
+ },
+ "lso_d": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "ph": "d, lˌIk dˈɑɡ."
+ },
+ "lso_e": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɛ. lˌIk ˈɛɡ."
+ },
+ "lso_f": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "f, lˌIk fˈɪʃ."
+ },
+ "lso_g": {
+  "voice": "af_bella",
+  "speed": 0.8,
+  "ph": "ɡ, lˌIk ɡˈOt."
+ },
+ "lso_h": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "hᵊ, lˌIk hˈæt."
+ },
+ "lso_i": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "ˈɪ, lˌIk ˈɪɡlu.",
+  "heard": "He is like Igloo."
+ },
+ "lso_j": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "ph": "ʤᵊ, lˌIk ʤˈæm."
+ },
+ "lso_k": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "k, lˌIk kˈIt."
+ },
+ "lso_l": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "l... lˈIən."
+ },
+ "lso_m": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "m, lˌIk mˈun."
+ },
+ "lso_n": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "n, lˌIk nˈɛst."
+ },
+ "lso_o": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈɑ, lˌIk ˈɑktəpəs."
+ },
+ "lso_p": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "pᵊ. lˌIk pˈɪɡ."
+ },
+ "lso_q": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "kwə. lˌIk kwˈin.",
+  "heard": "kwɨ",
+  "hiss_ms": null,
+  "by": "recognizer"
+ },
+ "lso_r": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ɹ, lˌIk ɹˈæbɪt."
+ },
+ "lso_s": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "s. lˌIk sˈʌn.",
+  "heard": "s",
+  "hiss_ms": 100,
+  "by": "recognizer"
+ },
+ "lso_t": {
+  "voice": "af_sarah",
+  "speed": 0.8,
+  "ph": "t, lˌIk tˈɑp."
+ },
+ "lso_u": {
+  "voice": "af_sarah",
+  "speed": 0.8,
+  "ph": "ʔˈʌ, lˌIk ˈʌp."
+ },
+ "lso_v": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "v, lˌIk vˈæn."
+ },
+ "lso_w": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "w. lˌIk wˈɛb.",
+  "heard": "We like web."
+ },
+ "lso_x": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "ph": "ks, lˌIk bˈɑks."
+ },
+ "lso_y": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "ph": "jᵊ, lˌIk jˈɛs."
+ },
+ "lso_z": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "z, lˌIk zˈu."
+ },
+ "n_1": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "wˌʌn.",
+  "heard": "wən"
+ },
+ "n_2": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "tˈu.",
+  "heard": "Let's trace the number 2."
+ },
+ "n_3": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "θɹˈi.",
+  "heard": "θri"
+ },
+ "n_4": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "fˈɔɹ.",
+  "heard": "fɑr"
+ },
+ "n_5": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "fˈIv.",
+  "heard": "Let's trace the number 5."
+ },
+ "n_6": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "sˈɪks!"
+ },
+ "n_7": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "sˈɛvən.",
+  "heard": "Let's trace the number 7."
+ },
+ "n_8": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ˈAt.",
+  "heard": "eɪt"
+ },
+ "n_9": {
+  "voice": "af_nicole",
+  "speed": 0.8,
+  "ph": "nˈIn!",
+  "heard": "Let's trace the number. Nine."
+ },
+ "nw_ball": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "bˈɔl.",
+  "heard": "bɑl"
+ },
+ "nw_boat": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "bˈOt!",
+  "heard": "Which car says, boat?"
+ },
+ "nw_bus": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "bˈʌs.",
+  "heard": "bəs"
+ },
+ "nw_car": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "kˈɑɹ.",
+  "heard": "kɑr"
+ },
+ "nw_cat": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "kˈæt.",
+  "heard": "kæt"
+ },
+ "nw_dog": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "dˈɑɡ.",
+  "heard": "dɑg"
+ },
+ "nw_dogs": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "dˈɑɡz.",
+  "heard": "dɑgz"
+ },
+ "nw_fish": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "how": "crop",
+  "carrier": "ðə wˈɜɹd ɪz, ",
+  "crop": "crops/nw_fish.wav",
+  "heard": "fɪʃ"
+ },
+ "nw_house": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "hˈWs.",
+  "heard": "haʊs"
+ },
+ "nw_plane": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/nw_plane.wav",
+  "heard": "Which car says, plane?"
+ },
+ "nw_sun": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "sˈʌn.",
+  "heard": "Which car says, sun?"
+ },
+ "nw_train": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "tɹˈAn.",
+  "heard": "treɪn"
+ },
+ "nw_truck": {
+  "voice": "af_nicole",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "tɹˈʌk.",
+  "heard": "trək"
+ },
+ "p_newword": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "ˈu, ə nˈu wˈɜd.",
+  "heard": "Ooh, a new word."
+ },
+ "p_sentence": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "ɡɹˈAt ɹˈidɪŋ!",
+  "heard": "Great reading."
+ },
+ "s_big": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "ɪɾ ɪz ə bˈɪɡ bˈʌs.",
+  "heard": "It is a big bus."
+ },
+ "s_it": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "ph": "ɪɾ ɪz ə bˈOt.",
+  "heard": "It is a boat."
+ },
+ "s_run": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ɹˈʌn, dˈɑɡ, ɹˈʌn.",
+  "heard": "Run, dog, run."
+ },
+ "s_x2": {
+  "voice": "af_aoede",
+  "speed": 0.9,
+  "ph": "lˈʊk, ə bˈOt.",
+  "heard": "Look-a-boat"
+ },
+ "w_a": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ˈʌ.",
+  "heard": "ə"
+ },
+ "w_and": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ænd.",
+  "heard": "ænd"
+ },
+ "w_away": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "əwˈA.",
+  "heard": "əweɪ"
+ },
+ "w_big": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "bˈɪɡ.",
+  "heard": "bɪg"
+ },
+ "w_blue": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "crop",
+  "carrier": "ðə wˈɜɹd ɪz, ",
+  "crop": "crops/w_blue.wav",
+  "heard": "blu"
+ },
+ "w_can": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "kˈæn.",
+  "heard": "kæn"
+ },
+ "w_come": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "kˈʌm.",
+  "heard": "kəm"
+ },
+ "w_down": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "dˈWn.",
+  "heard": "daʊn"
+ },
+ "w_find": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "fˈInd.",
+  "heard": "faɪnd"
+ },
+ "w_for": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "fɔɹ.",
+  "heard": "Which car says, four?"
+ },
+ "w_funny": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "fˈʌni.",
+  "heard": "fəni"
+ },
+ "w_go": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ɡˈO.",
+  "heard": "goʊ"
+ },
+ "w_help": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "hˈɛlp.",
+  "heard": "hɛlp"
+ },
+ "w_here": {
+  "voice": "af_sarah",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "hˈɪɹ.",
+  "heard": "hir"
+ },
+ "w_i": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ˈI!",
+  "heard": "Which car says, I?"
+ },
+ "w_in": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ˈɪn.",
+  "heard": "ɪn"
+ },
+ "w_is": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ɪz.",
+  "heard": "ɪz"
+ },
+ "w_it": {
+  "voice": "af_sarah",
+  "speed": 0.8,
+  "ph": "ɪt!",
+  "heard": "Which car says? It."
+ },
+ "w_jump": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ʤˈʌmp.",
+  "heard": "dʒəmp"
+ },
+ "w_little": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/w_little.wav",
+  "heard": "Which car says, little?"
+ },
+ "w_look": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "lˈʊk.",
+  "heard": "lʊk"
+ },
+ "w_make": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "mˈAk.",
+  "heard": "meɪk"
+ },
+ "w_me": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "mˈi.",
+  "heard": "mi"
+ },
+ "w_my": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "mˈI.",
+  "heard": "maɪ"
+ },
+ "w_not": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "nˈɑt.",
+  "heard": "nɑt"
+ },
+ "w_one": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "wˌʌn.",
+  "heard": "wən"
+ },
+ "w_play": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "plˈA.",
+  "heard": "pleɪ"
+ },
+ "w_red": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ɹˈɛd.",
+  "heard": "rɛd"
+ },
+ "w_run": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ɹˈʌn.",
+  "heard": "rən"
+ },
+ "w_said": {
+  "voice": "af_bella",
+  "speed": 0.9,
+  "ph": "sˈɛd.",
+  "heard": "Which car says, said?"
+ },
+ "w_see": {
+  "voice": "af_nicole",
+  "speed": 0.8,
+  "ph": "sˈi?"
+ },
+ "w_the": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ðə.",
+  "heard": "ðə"
+ },
+ "w_three": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "θɹˈi.",
+  "heard": "θri"
+ },
+ "w_to": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/w_to.wav",
+  "heard": "Which car says, too?"
+ },
+ "w_two": {
+  "voice": "af_bella",
+  "speed": 0.8,
+  "ph": "tˈu.",
+  "heard": "Which car says, too?"
+ },
+ "w_up": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "ʌp."
+ },
+ "w_we": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "carrier": "lˈʊk. ",
+  "crop": "crops/w_we.wav",
+  "heard": "Which car says we?"
+ },
+ "w_where": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "ph": "wˈɛɹ."
+ },
+ "w_yellow": {
+  "voice": "af_heart",
+  "speed": 0.8,
+  "how": "crop",
+  "carrier": "lˈʊk, ",
+  "crop": "crops/w_yellow.wav",
+  "heard": "jɛloʊ"
+ },
+ "w_you": {
+  "voice": "af_heart",
+  "speed": 0.9,
+  "how": "plain",
+  "ph": "ju.",
+  "heard": "ju"
+ }
+}

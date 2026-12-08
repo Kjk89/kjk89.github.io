@@ -202,8 +202,12 @@ async function runViewport(browser, w, h, bad) {
   s = await st(page);
   if (!ok || !s.win) bad.push(`${tag} tracing A did not finish (stroke=${s.t.stroke} prog=${s.t.prog} win=${s.win})`);
   if (s.stars.t !== 1) bad.push(`${tag} trace star=${s.stars.t}`);
-  if (!(await page.evaluate(() => window.__rs.heard())).some(x => Array.isArray(x) && x[0] === 'l_a' && x[1] === 'ls_a')) bad.push(`${tag} finished A did not say its name and sound`);
-  if ((await page.evaluate(() => window.__rs.stickers())).length !== 2) bad.push(`${tag} finished letter did not earn a sticker`);
+  // v4: one clip "A says /a/, like apple" (the name is said once, not "A. A says...")
+  { const hd = await page.evaluate(() => window.__rs.heard());
+    if (!hd.some(x => Array.isArray(x) && x.length === 1 && x[0] === 'ls_a')) bad.push(`${tag} finished A did not say "A says /a/"`);
+    if (hd.some(x => Array.isArray(x) && x.includes('l_a') && x.includes('ls_a'))) bad.push(`${tag} finished A said the name twice`); }
+  // v4: stickers are paced (one per 3 traced letters), so the first letter earns none
+  if ((await page.evaluate(() => window.__rs.stickers())).length !== 1) bad.push(`${tag} sticker pacing: first traced letter changed the sticker count`);
   if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `trace-win-${tag}.png`) });
   if (s.win) (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winNext'));
   await page.waitForTimeout(300);
@@ -455,6 +459,9 @@ async function v3Checks(browser, bad) {
       if (!await page.$('#gStage .car[data-word="zebra"] svg')) bad.push('v3 zebra car not drawn');
       const fb = await page.waitForFunction(() => window.__rs.heard().some(x => typeof x === 'string' && /^tts:zebra/.test(x)), null, { timeout: 6000 }).then(() => true, () => false);
       if (!fb) bad.push('v3 added word had no voice fallback');
+      // v4: this browser has no speech voice, so the word is spelled with the recorded letter names
+      const sp = await page.waitForFunction(() => window.__rs.heard().some(x => Array.isArray(x) && ['l_z', 'l_e', 'l_b', 'l_r', 'l_a'].every(i => x.includes(i))), null, { timeout: 6000 }).then(() => true, () => false);
+      if (!sp) bad.push('v4 added word with no tablet voice was not spelled with letter clips');
     }
     const before = s.g.parked;
     await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
@@ -503,6 +510,177 @@ async function v3Checks(browser, bad) {
   await ctx.close();
 }
 
+// v4: grown-up letter switches, Check sounds, the i/j dot, home cards fit, picker fit, speech stops on leaving,
+// careful tracing, parked cars kept, sticker pacing, number dots, tap-anywhere pop-up, names with ' - and accents
+async function v4Checks(browser, bad) {
+  const fs = require('fs');
+  const seed = () => { const ws = { intro: 8, w: {} }; ['the', 'a', 'I', 'see', 'go', 'to'].forEach(x => { ws.w[x] = { r: 3, s: 3, m: 1, n: 3 }; }); localStorage.setItem('rs_words', JSON.stringify(ws)); localStorage.setItem('rs_stickers', JSON.stringify(['pickup', 'dump', 'fire'])); };
+  // home cards: the key picture fits inside every card at the four reviewed sizes
+  for (const [w, h] of [[1280, 800], [800, 1280], [1024, 600], [844, 390]]) {
+    const ctx = await browser.newContext(contextOpts(w, h)); const page = await ctx.newPage();
+    await page.goto(url, { waitUntil: 'load' }); await page.evaluate(() => localStorage.clear()); await page.evaluate(seed);
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(500);
+    const fit = await page.evaluate(() => [].slice.call(document.querySelectorAll('#cards .card')).map(c => {
+      const sv = c.querySelector(':scope>svg'), vb = sv.viewBox.baseVal, m = sv.getScreenCTM(), r = c.getBoundingClientRect(), b = parseFloat(getComputedStyle(c).borderTopWidth);
+      const p = (x, y) => { const q = sv.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); };
+      const a = p(vb.x, vb.y), z = p(vb.x + vb.width, vb.y + vb.height);
+      return { id: c.id, ok: a.x >= r.left + b - 1.5 && a.y >= r.top + b - 1.5 && z.x <= r.right - b + 1.5 && z.y <= r.bottom - b + 1.5, par: sv.getAttribute('preserveAspectRatio') };
+    }));
+    if (fit.length !== 4) bad.push(`v4 ${w}x${h} home cards=${fit.length}`);
+    for (const f of fit) if (!f.ok || !/meet/.test(f.par)) bad.push(`v4 ${w}x${h} home card ${f.id} picture cropped (${f.par})`);
+    if ((w === 1280 && h === 800) || (w === 800 && h === 1280)) await page.screenshot({ path: path.join(shotDir, `v4-home-${w}x${h}.png`) });
+    // letter picker: all 26 fit without scrolling on tablets; phones get tiles at least 64 px
+    const cdp = await ctx.newCDPSession(page);
+    await tapEl(page, cdp, '#cardTrace'); await page.waitForTimeout(300);
+    for (const tab of ['U', 'L']) {
+      await tapEl(page, cdp, `.tab[data-tab="${tab}"]`); await page.waitForTimeout(250);
+      const g = await page.evaluate(() => { const g = document.getElementById('tgrid'), t = g.querySelector('.tile').getBoundingClientRect(); return { sh: g.scrollHeight, ch: g.clientHeight, tw: t.width, n: g.children.length }; });
+      if (g.n !== 26) bad.push(`v4 ${w}x${h} picker ${tab} has ${g.n} tiles`);
+      if (w >= 800 && h >= 600 && g.sh > g.ch + 2) bad.push(`v4 ${w}x${h} picker ${tab} needs scrolling (${g.sh}>${g.ch})`);
+      if (g.tw < 63) bad.push(`v4 ${w}x${h} picker ${tab} tiles too small (${Math.round(g.tw)})`);
+      if (w === 1024 && tab === 'U') await page.screenshot({ path: path.join(shotDir, `v4-picker-${w}x${h}.png`) });
+    }
+    await tapEl(page, cdp, '.tab[data-tab="N"]'); await page.waitForTimeout(200);
+    if (await page.$$eval('.tile[data-ch="1"] .ndots i', e => e.length) !== 1 || await page.$$eval('.tile[data-ch="5"] .ndots i', e => e.length) !== 5) bad.push(`v4 ${w}x${h} number tiles missing counting dots`);
+    await ctx.close();
+  }
+  const ctx = await browser.newContext(contextOpts(1280, 800));
+  const page = await ctx.newPage();
+  const { errs, ext } = await attach(page, url);
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  const cdp = await ctx.newCDPSession(page);
+  const heard = () => page.evaluate(() => window.__rs.heard());
+  const lastArr = async () => { const h = await heard(); for (let i = h.length - 1; i >= 0; i--) if (Array.isArray(h[i])) return h[i]; return null; };
+  // ---- Check sounds screen and the switches (grown-up settings, unlocked) ----
+  await tapEl(page, cdp, '#gearBtn');
+  for (const k of ['lsnd', 'lname', 'trace']) if (!await page.$(`#setBody .seg[data-set="${k}"]`)) bad.push(`v4 switch ${k} missing`);
+  await tapEl(page, cdp, '#chkBtn'); await page.waitForTimeout(200);
+  if (await page.$$eval('#chkGrid .chk', e => e.length) !== 26) bad.push('v4 Check sounds does not list 26 letters');
+  await page.$eval('#chkGrid .chk[data-c="a"] button[data-p="l_a"]', e => e.scrollIntoView());
+  await tapEl(page, cdp, '#chkGrid .chk[data-c="a"] button[data-p="l_a"]');
+  if (JSON.stringify(await lastArr()) !== '["l_a"]') bad.push('v4 Check sounds: Name A did not play l_a');
+  await tapEl(page, cdp, '#chkGrid .chk[data-c="b"] button[data-p="ls_b"]');
+  if (JSON.stringify(await lastArr()) !== '["ls_b"]') bad.push('v4 Check sounds: Sound B did not play ls_b');
+  await page.$eval('#chkBtn', e => e.scrollIntoView());
+  await page.screenshot({ path: path.join(shotDir, 'v4-check-sounds-1280x800.png') });
+  const dec = await page.evaluate(() => { const ids = []; for (let c = 97; c < 123; c++) { const x = String.fromCharCode(c); ids.push('l_' + x, 'ls_' + x, 'lso_' + x); } return window.__rs.canDecode(ids); });
+  if (dec.filter(Boolean).length !== 78) bad.push(`v4 letter clips decode ${dec.filter(Boolean).length}/78`);
+  // sounds off -> just the name
+  await tapEl(page, cdp, '#setBody .seg[data-set="lsnd"] button[data-v="0"]');
+  if ((await page.evaluate(() => JSON.parse(localStorage.getItem('rs_set')))).lsnd !== false) bad.push('v4 letter sounds switch not stored on the tablet');
+  await tapEl(page, cdp, '#setBody .seg[data-set="trace"] button[data-v="careful"]');
+  const tl = await page.evaluate(() => window.__rs.tol());
+  if (Math.abs(tl - 28) > 0.1) bad.push('v4 careful tracing tolerance is ' + tl);
+  await tapEl(page, cdp, '#setBody .seg[data-set="trace"] button[data-v="easy"]');
+  if (Math.abs(await page.evaluate(() => window.__rs.tol()) - 56) > 0.1) bad.push('v4 easy tracing tolerance wrong');
+  await tapEl(page, cdp, '#setClose');
+  const traceOne = async (tab, ch) => {
+    await tapEl(page, cdp, '#cardTrace'); await tapEl(page, cdp, `.tab[data-tab="${tab}"]`); await tapEl(page, cdp, `.tile[data-ch="${ch}"]`); await page.waitForTimeout(250);
+    const ok = await traceCurrent(page, cdp); await page.waitForTimeout(700); const a = await lastArr();
+    if ((await st(page)).win) { await page.waitForTimeout(1300); await tapEl(page, cdp, '#winAgain'); }
+    await tapEl(page, cdp, '#tBack'); await tapEl(page, cdp, '#pHome'); return { ok, a };
+  };
+  let r = await traceOne('U', 'A');
+  if (!r.ok || JSON.stringify(r.a) !== '["l_a"]') bad.push('v4 sounds off: A should say just its name, heard ' + JSON.stringify(r.a));
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('rs_set') || '{}'); s.lsnd = true; s.lname = false; localStorage.setItem('rs_set', JSON.stringify(s)); });
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(300);
+  r = await traceOne('U', 'B');
+  if (!r.ok || JSON.stringify(r.a) !== '["lso_b"]') bad.push('v4 names off: B should say just its sound, heard ' + JSON.stringify(r.a));
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('rs_set') || '{}'); s.lsnd = false; s.lname = false; localStorage.setItem('rs_set', JSON.stringify(s)); });
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(300);
+  const h0 = (await heard()).length;
+  r = await traceOne('U', 'C');
+  if (!r.ok || (await heard()).slice(h0).some(x => Array.isArray(x) && x.some(i => /^(l|ls|lso)_/.test(i)))) bad.push('v4 both off: a letter clip still played');
+  if ((await page.evaluate(() => window.__rs.stickers())).length !== 1 || (await page.evaluate(() => window.__rs.tcount())) !== 3) bad.push('v4 sticker pacing: 3 traced letters should earn exactly 1 sticker');
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('rs_set') || '{}'); s.lsnd = true; s.lname = true; localStorage.setItem('rs_set', JSON.stringify(s)); });
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(300);
+  { // a letter sound marked doubtful by the build check is never played: the name only (names off: nothing but the chime)
+    const d = await page.evaluate(() => { const r = window.__rs; r.doubt('ls_b', true); r.doubt('lso_b', true); const a = r.nameSound('b'); const set = JSON.parse(localStorage.getItem('rs_set') || '{}'); r.doubt('ls_b', false); r.doubt('lso_b', false); return { a, set }; });
+    if (JSON.stringify(d.a) !== JSON.stringify(['l_b'])) bad.push('v4 doubtful letter sound not replaced by the name: ' + JSON.stringify(d.a));
+  }
+  // ---- lowercase i and j: the car waits beside the dot, the voice says "Now tap the dot" ----
+  for (const ch of ['i', 'j']) {
+    await tapEl(page, cdp, '#cardTrace'); await tapEl(page, cdp, '.tab[data-tab="L"]'); await tapEl(page, cdp, `.tile[data-ch="${ch}"]`); await page.waitForTimeout(300);
+    const pts = await page.evaluate(() => window.__rs.tracePts());
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: pts[0][0], y: pts[0][1] }] });
+    for (const q of pts) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: q[0], y: q[1] }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(400);
+    const dp = await page.evaluate(() => window.__rs.dotPos());
+    if (!dp) { bad.push(`v4 ${ch}: no dot step after the stem`); continue; }
+    if (Math.hypot(dp.car[0] - dp.x, dp.car[1] - dp.y) < 30) bad.push(`v4 ${ch}: car parked on the dot`);
+    if (!await page.$('#tSvg .dotgo')) bad.push(`v4 ${ch}: dot not drawn as a road with a green dot`);
+    if (!(await heard()).some(x => Array.isArray(x) && x[0] === 'p_tapdot')) bad.push(`v4 ${ch}: "Now tap the dot" not said`);
+    if (ch === 'i') await page.screenshot({ path: path.join(shotDir, 'v4-i-dot-1280x800.png') });
+    await tapAt(page, cdp, dp.x, dp.y); await page.waitForTimeout(600);
+    if (!(await st(page)).t.done) bad.push(`v4 ${ch}: tapping the dot did not finish`);
+    if ((await st(page)).win) { await page.waitForTimeout(1300); await tapEl(page, cdp, '#winAgain'); }
+    await tapEl(page, cdp, '#tBack'); await tapEl(page, cdp, '#pHome');
+  }
+  // ---- speech stops when the screen changes (a wrong car, then straight home) ----
+  await tapEl(page, cdp, '#cardGarage');
+  await page.waitForFunction(() => window.__rs.state().g.target, null, { timeout: 6000 }).catch(() => {});
+  let s = await st(page);
+  await tapEl(page, cdp, `#gStage .car[data-word="${s.g.choices.find(x => x !== s.g.target)}"]`);
+  await page.waitForTimeout(200);
+  await tapEl(page, cdp, '#gHome');
+  const hLeave = (await heard()).length;
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => window.__rs.playing())) bad.push('v4 voice still playing after leaving the garage');
+  await page.waitForTimeout(2600);
+  const after = (await heard()).slice(hLeave);
+  if (after.some(x => Array.isArray(x) && x.some(i => /^(p_tryagain|p_which|w_)/.test(i)))) bad.push('v4 garage kept talking after going home: ' + JSON.stringify(after));
+  // ---- parked cars stay for the session when leaving mid-round ----
+  await tapEl(page, cdp, '#cardGarage');
+  await page.waitForFunction(() => window.__rs.state().g.target, null, { timeout: 6000 }).catch(() => {});
+  for (let k = 0; k < 2; k++) {
+    s = await st(page); const b = s.g.parked;
+    await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
+    await page.waitForFunction(b => window.__rs.state().g.parked > b, b, { timeout: 5000 }).catch(() => {});
+    if (k === 0) {
+      // the picture pop-up closes with a tap anywhere (here: the screen corner, outside the card)
+      const op = await page.waitForFunction(() => window.__rs.pop().open, null, { timeout: 4000 }).then(() => true, () => false);
+      if (op) { await tapAt(page, cdp, 8, 790); await page.waitForTimeout(250); if ((await page.evaluate(() => window.__rs.pop())).open) bad.push('v4 pop-up did not close with a tap outside the card'); }
+    }
+    await page.waitForFunction(() => !window.__rs.state().g.busy, null, { timeout: 9000 }).catch(() => {});
+  }
+  await tapEl(page, cdp, '#gHome'); await tapEl(page, cdp, '#cardGarage'); await page.waitForTimeout(300);
+  if (await page.evaluate(() => window.__rs.parked()) !== 2) bad.push('v4 parked cars not kept after leaving mid-round: ' + await page.evaluate(() => window.__rs.parked()));
+  await tapEl(page, cdp, '#gHome');
+  // ---- "The dog is in the car" picture ----
+  await page.evaluate(() => window.__rs.showPop('in')); await page.waitForTimeout(700);
+  await page.screenshot({ path: path.join(shotDir, 'v4-dog-in-car-1280x800.png') });
+  if (!await page.$('#popPic clipPath')) bad.push('v4 dog-in-car picture missing');
+  await tapAt(page, cdp, 640, 400); await page.waitForTimeout(200);
+  await page.evaluate(() => window.__rs.showPop('one')); await page.waitForTimeout(500);
+  await page.screenshot({ path: path.join(shotDir, 'v4-one-sun-1280x800.png') });
+  await tapAt(page, cdp, 640, 400); await page.waitForTimeout(200);
+  // ---- names keep ' - and accents on screen; tracing uses only the letters ----
+  await tapEl(page, cdp, '#gearBtn');
+  await page.fill('#nFirst', 'José'); await page.fill('#nLast', "O'Brien-Lee");
+  await tapEl(page, cdp, '#nSave');
+  const nm = await page.evaluate(() => JSON.parse(localStorage.getItem('rs_name')));
+  if (nm.first !== 'José' || nm.last !== "O'Brien-Lee") bad.push('v4 name lost accents/apostrophe/hyphen: ' + JSON.stringify(nm));
+  await tapEl(page, cdp, '#setClose');
+  await tapEl(page, cdp, '#cardTrace'); await tapEl(page, cdp, '.tab[data-tab="name"]');
+  await tapEl(page, cdp, '.tile[data-name="last"]'); await page.waitForTimeout(300);
+  s = await st(page);
+  if (!s.t || s.t.len !== 9 || s.t.ch !== 'O') bad.push(`v4 name O'Brien-Lee should trace 9 letters starting O (len ${s.t && s.t.len})`);
+  if (await page.$$eval('#nameStrip polyline', e => e.length) < 12) bad.push('v4 name strip missing marks');
+  await page.screenshot({ path: path.join(shotDir, 'v4-name-marks-1280x800.png') });
+  await tapEl(page, cdp, '#tBack'); await tapEl(page, cdp, '.tile[data-name="first"]'); await page.waitForTimeout(300);
+  s = await st(page);
+  if (!s.t || s.t.len !== 4 || s.t.ch !== 'J') bad.push('v4 name José should trace J o s e');
+  await tapEl(page, cdp, '#tBack'); await tapEl(page, cdp, '#pHome');
+  const realErrs = errs.filter(e => !/^Ignored attempt to cancel a touch/.test(e));
+  if (realErrs.length) bad.push('v4 errors: ' + realErrs.join(' | '));
+  if (ext.length) bad.push('v4 outside requests: ' + ext.join(' | '));
+  await ctx.close();
+}
+
 async function offlineCheck(browser, bad) {
   const ctx = await browser.newContext(contextOpts(1280, 800));
   const page = await ctx.newPage();
@@ -546,6 +724,7 @@ async function offlineCheck(browser, bad) {
   await offlineCheck(browser, bad);
   await wrongBounceCheck(browser, bad);
   await v3Checks(browser, bad);
+  await v4Checks(browser, bad);
   await cacheScopeCheck(browser, bad);
   await browser.close();
   fail(bad);
