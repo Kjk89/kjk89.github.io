@@ -46,6 +46,8 @@ body.locked .lockbtn,body.locked .grownup{display:none!important}
 .car svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}
 .car.drive{transition:transform .95s cubic-bezier(.5,0,.8,.6),opacity .95s ease-in;z-index:8}
 .car.back{transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
+.car.bin{transition:transform .75s cubic-bezier(.45,0,.7,.8);z-index:7}
+.car.bout{transition:transform .8s cubic-bezier(.2,1.35,.45,1);z-index:7}
 .car.drag{z-index:9}
 .car.wiggle svg{animation:wig .5s}
 @keyframes wig{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
@@ -230,6 +232,7 @@ var sfx={
   pick:function(){tone(520,0,.09,'sine',.12,760);},
   vroom:function(){tone(90,0,.7,'sawtooth',.05,220);tone(180,0,.6,'sine',.05,360);},
   park:function(){tone(660,0,.12,'sine',.1);tone(880,.12,.18,'sine',.1);},
+  boop:function(){tone(520,0,.12,'sine',.11,760);tone(700,.1,.16,'sine',.09,560);},
   hmm:function(){tone(392,0,.16,'sine',.08);tone(349,.16,.2,'sine',.07);},
   ding:function(){tone(1320,0,.6,'sine',.1);tone(2640,0,.25,'sine',.03);},
   putt:function(){tone(70+Math.random()*20,0,.09,'triangle',.06,60);},
@@ -466,13 +469,27 @@ function choose(c){var w=c.dataset.word;if(G.busy)return;
   if(w===G.target){G.busy=true;clearTimers();var s=ws(w);if(G.tries===0){s.r++;s.s++;if(s.s>=3)s.m=1;}save(K.words,WS);
     var gr=$('garageEl'),st=$('gStage').getBoundingClientRect(),dr=gr.querySelector('.door').getBoundingClientRect(),cw=c.offsetWidth,chh=c.offsetHeight;
     var tx=dr.left-st.left+dr.width/2-cw*.2,ty=dr.top-st.top+dr.height/2-chh*.2;
-    c.classList.remove('glow','back','wiggle');c.classList.add('drive');c.style.transformOrigin='0 0';
+    c.classList.remove('glow','back','wiggle','bin','bout');delete c.dataset.bounce;c.classList.add('drive');c.style.transformOrigin='0 0';
     requestAnimationFrame(function(){c.style.transform='translate('+tx+'px,'+ty+'px) scale(.4)';c.style.opacity='0';});
     sfx.vroom();say([rnd(['p_yay1','p_yay2','p_yay3','p_yay4','p_yay5'])]);
     later(function(){gr.classList.remove('flash');void gr.offsetWidth;gr.classList.add('flash');sfx.park();c.classList.add('gone');G.parked++;renderPark();},950);
     later(function(){if(G.parked>=ROUND){STARS.g=(STARS.g|0)+1;save(K.stars,STARS);$('gStage').querySelectorAll('.car').forEach(function(x){x.remove();});say(['p_roundwin']);showWin(function(){G.parked=0;renderPark();nextTarget();},goHome,true);}else nextTarget();},2100);
-  }else{G.tries++;var s2=ws(G.target);s2.s=0;save(K.words,WS);c.classList.remove('wiggle');void c.offsetWidth;c.classList.add('wiggle');sfx.hmm();
-    say(['p_thatsays',wid(w),'p_tryagain','p_which',wid(G.target)]);if(G.tries>=2)glow(G.target);}}
+  } else bounceBack(c);}
+/* v2: a wrong car rolls into the garage, gently bounces back out to its spot (soft boop), and the
+   target word is said again. Every car stays available. It is never left in the garage. */
+function bounceBack(c){if(c.dataset.bounce)return;c.dataset.bounce='1';
+  G.tries++;var s2=ws(G.target);s2.s=0;save(K.words,WS);
+  var gr=$('garageEl'),st=$('gStage').getBoundingClientRect(),dr=gr.querySelector('.door').getBoundingClientRect(),cw=c.offsetWidth,chh=c.offsetHeight;
+  var k=.5,tx=dr.left-st.left+dr.width*.5-cw*k*.42,ty=dr.top-st.top+dr.height*.78-chh*k*.88;/* shrink into the doorway */
+  c.classList.remove('glow','back','wiggle','drive','bout');c.classList.add('bin');c.style.transformOrigin='0 0';
+  requestAnimationFrame(function(){c.style.transform='translate('+tx+'px,'+ty+'px) scale('+k+')';});
+  sfx.vroom();
+  setTimeout(function(){if(!c.isConnected||c.classList.contains('drive'))return;sfx.boop();c.classList.remove('bin');c.classList.add('bout');
+    c.style.transform='translate('+c.dataset.x+'px,'+c.dataset.y+'px) scale(1)';},820);
+  setTimeout(function(){if(!c.isConnected||c.classList.contains('drive'))return;c.classList.remove('bout');delete c.dataset.bounce;if(G.busy)return;
+    c.style.transform='translate('+c.dataset.x+'px,'+c.dataset.y+'px)';
+    say(['p_tryagain','p_which',wid(G.target)]);if(G.tries>=2)glow(G.target);},1650);
+}
 $('gSay').addEventListener('click',function(){if(G.target)say(['p_which',wid(G.target)]);});
 $('garageEl').addEventListener('click',function(){if(G.target&&!G.busy)say(['p_which',wid(G.target)]);});
 
