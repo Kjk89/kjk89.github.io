@@ -189,6 +189,29 @@ body.locked .lockbtn,body.locked .grownup{display:none!important}
 .wrow.off .tgl{background:#90A4AE}
 .wrow .del{font-size:16px;padding:8px 10px;border-radius:10px;border:none;background:#EF5350;color:#fff}
 #wAdd{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* v5: recorder */
+#recMsg{display:flex;gap:12px;align-items:center;background:#FFEBEE;border:3px solid #E53935;border-radius:14px;padding:10px 14px;margin:10px 0;font-family:system-ui,sans-serif;font-size:17px;color:#7f0000}
+#recMsg.hidden{display:none}
+#recEd{border:3px solid #1E88E5;border-radius:16px;padding:10px;margin:10px 0;background:#E3F2FD}
+.rtitle{font-family:system-ui,sans-serif;font-size:26px;font-weight:700;color:#01579B;margin-bottom:6px}
+.rrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-top:2px solid #BBDEFB}
+.rrow:first-of-type{border-top:none}
+.rrow.live{background:#FFEBEE;border-radius:12px;outline:3px solid #E53935}
+.rlab{flex:1 1 220px;font-family:system-ui,sans-serif;font-size:18px}
+.rst{font-size:17px;margin-top:2px;color:#37474F}
+.reddot{display:inline-block;width:18px;height:18px;border-radius:50%;background:#E53935;vertical-align:-3px;animation:rpulse .8s infinite}
+@keyframes rpulse{50%{opacity:.25}}
+.rb{font-family:system-ui,sans-serif;font-size:22px;font-weight:700;min-width:130px;min-height:68px;border:none;border-radius:16px;color:#fff;padding:8px 14px}
+.rb.red{background:#D32F2F}.rb.grn{background:#2E7D32}.rb.gry{background:#607D8B}.rb:disabled{opacity:.35}
+#recGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:10px 0}
+#recGrid.words{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.rtile,.rchip{position:relative;border:3px solid #CFD8DC;border-radius:14px;background:#fff;min-height:72px;padding:4px;font-family:system-ui,sans-serif;font-size:20px}
+.rtile .cl{display:block;height:52px}.rtile .cl svg{width:100%;height:100%;display:block}
+.rtile.sel,.rchip.sel{border-color:#1E88E5;background:#E3F2FD}
+.rtile i,.rchip i{position:absolute;top:5px;width:14px;height:14px;border-radius:50%}
+.d1{background:#FB8C00}.d2{background:#43A047}.d3{background:#8E24AA}
+.rtile .d1{right:5px}.rtile .d2{right:23px}.rchip .d3{right:6px}
+i.lg{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px}
 /* v4: grown-up switches and Check sounds */
 .swrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
 .seg{display:inline-flex;border-radius:12px;overflow:hidden;border:2px solid #1E88E5}
@@ -301,10 +324,11 @@ var K={lock:'rs_lock',snd:'rs_snd',name:'rs_name',words:'rs_words',trace:'rs_tra
 
 /* ---------- sound: code-made effects + bundled voice clips ---------- */
 var VOICE=window.RS_VOICE||{},CLIPS=Object.keys(VOICE);
+var REC={raw:{},buf:{},pend:{},mem:false,ready:null};
 var ac=null,soundOn=load(K.snd,true)!==false,raw={},buf={},voiceTok=0,curSrc=null;
-function armAudio(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();decodeAll();}}if(ac&&ac.state==='suspended')ac.resume();}catch(e){}}
+function armAudio(){try{if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A){ac=new A();decodeAll();recDecodeAll();}}if(ac&&ac.state==='suspended')ac.resume();}catch(e){}}
 function fetchClip(id){if(raw[id])return raw[id];raw[id]=new Promise(function(ok,no){var b=VOICE[id];if(!b){no(0);return;}try{var bin=atob(b),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ok(u.buffer);}catch(e){no(e);}});raw[id].catch(function(){delete raw[id];});return raw[id];}
-function decode(id){if(buf[id])return Promise.resolve(buf[id]);if(!ac)return Promise.reject(0);
+function decode(id){if(REC.raw[id])return recDecode(id);/* v5: a grown-up recording plays in place of the built-in clip */if(buf[id])return Promise.resolve(buf[id]);if(!ac)return Promise.reject(0);
   return fetchClip(id).then(function(ab){return new Promise(function(ok,no){try{var p=ac.decodeAudioData(ab.slice(0),ok,no);if(p&&p.then)p.then(ok,no);}catch(e){no(e);}});}).then(function(b){buf[id]=b;return b;});}
 var LAZY=/^(s_|ls_|lso_|nw_)/;/* v3 sentence, letter-sound and noun clips are decoded when needed, so the tablet keeps less in memory */
 function decodeAll(){CLIPS.forEach(function(id){if(!LAZY.test(id))decode(id).catch(function(){});});}
@@ -653,7 +677,9 @@ var WS=load(K.words,null);if(!WS||!WS.w)WS={intro:START,w:{}};
 if(!WS.custom)WS.custom=[];if(!WS.off)WS.off={};
 var SET=load(K.set,{});if(!SET.read)SET.read='auto';
 /* v4 grown-up switches (this tablet only): letter sounds, letter names, tracing easy/careful */
-if(SET.lsnd==null)SET.lsnd=true;if(SET.lname==null)SET.lname=true;if(SET.trace!=='careful')SET.trace='easy';
+if(SET.lsnd==null)SET.lsnd=false;if(SET.lname==null)SET.lname=true;
+/* v5: the built-in letter sounds are OFF by default, also on tablets that already had v4 (switched off once; a grown-up can turn them back on) */
+if(!SET.v5){SET.lsnd=false;SET.v5=1;save(K.set,SET);}if(SET.trace!=='careful')SET.trace='easy';
 var TCNT=load('rs_tcount',0)|0;
 var STK=load(K.stickers,[]);if(!Array.isArray(STK))STK=[];
 /* v3 word list: built-in Dolch words introduced so far + words a grown-up added, minus words turned off */
@@ -661,7 +687,7 @@ function customWords(){return WS.custom||[];}
 function allListWords(){return WORDS.concat(customWords());}
 function isOff(w){return !!(WS.off&&WS.off[w]);}
 function pool(){var p=WORDS.slice(0,WS.intro).filter(function(w){return !isOff(w);});customWords().forEach(function(w){if(!isOff(w)&&p.indexOf(w)<0)p.push(w);});return p;}
-function hasClip(id){return !!VOICE[id];}
+function hasClip(id){return !!VOICE[id]||!!REC.raw[id];}
 var HEARD=[];function heard(x){HEARD.push(x);if(HEARD.length>60)HEARD.shift();}
 /* say a word: bundled clip, else the tablet's own voice (speechSynthesis), else just a gentle sound (the word is on screen) */
 function sayWord(w,prefix,done){prefix=prefix||[];
@@ -852,7 +878,9 @@ function strokeDone(){var g=T0.g;sfx.ding();
    sounds off -> just the name; names off -> just the sound; both off -> only the chime. */
 /* letter-sound clips that did not pass the build-time pronunciation check: never play a doubtful sound, say only the name (or just the chime) */
 var DOUBTFUL={};
-function nameSound(ch){if(/[0-9]/.test(ch))return [clipFor(ch)];var x=ch.toLowerCase(),id=SET.lsnd?(SET.lname?'ls_':'lso_')+x:null;
+function nameSound(ch){if(/[0-9]/.test(ch))return [clipFor(ch)];var x=ch.toLowerCase();
+  if(REC.raw['rs_'+x])return (SET.lname?['l_'+x]:[]).concat(['rs_'+x]);/* v5: a letter with a recorded sound always plays it */
+  var id=SET.lsnd?(SET.lname?'ls_':'lso_')+x:null;
   if(id&&!DOUBTFUL[id])return [id];if(SET.lname)return ['l_'+x];return [];}
 
 /* ---------- my stars (kid view) ---------- */
@@ -936,7 +964,7 @@ $('rSay').addEventListener('click',function(){var e=curSent();if(e)say(['s_'+e.k
 /* ---------- grown-up settings (only when unlocked) ---------- */
 $('gearBtn').addEventListener('click',function(){if(lock.isLocked())return;sfx.pick();renderSettings();$('settings').classList.remove('hidden');});
 $('setClose').addEventListener('click',closeSettings);
-function closeSettings(){stopVoice();$('settings').classList.add('hidden');renderHome();}
+function closeSettings(){recAbort();stopVoice();$('settings').classList.add('hidden');renderHome();}
 function cleanName(s){return String(s||'').normalize('NFC').replace(/[^\p{L}\u0300-\u036f'\u2019-]/gu,'').replace(/^['\u2019-]+|['\u2019-]+$/g,'').slice(0,20);}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function renderSettings(){var nm=getName()||{first:'',last:''},TR=load(K.trace,{});
@@ -946,7 +974,7 @@ function renderSettings(){var nm=getName()||{first:'',last:''},TR=load(K.trace,{
    '<label>Last name <input id="nLast" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="20" value="'+esc(nm.last||'')+'"></label>'+
    '<button class="sbtn" id="nSave">Save name</button><button class="sbtn gray" id="nClear">Clear name</button> <span id="nMsg" class="small"></span>'+
    '<h3>Sight words</h3><div>'+masteredN()+' of '+WORDS.length+' learned (3 right in a row, first try). '+WS.intro+' introduced so far.'+(customWords().length?' '+customWords().length+' added by a grown-up.':'')+'</div>'+
-   '<div class="small">Tap On/Off to choose which words the cars use. Words you add have no recorded voice: the tablet\'s own speech voice says them if it has one, otherwise the app spells them with the recorded letter names. This tablet: <b id="vState">'+(hasLocalVoice()?'has a speech voice':'no speech voice found, added words will be spelled')+'</b>.</div>'+
+   '<div class="small">Tap On/Off to choose which words the cars use. Words you add have no built-in voice: a recording you make (Record your own voice) is used first, then the tablet\'s own speech voice if it has one, otherwise the app spells them with the letter names. This tablet: <b id="vState">'+(hasLocalVoice()?'has a speech voice':'no speech voice found, added words will be spelled')+'</b>.</div>'+
    '<div class="wlist" id="wList">'+allListWords().map(function(w,i){var cu=customWords().indexOf(w)>=0,intro=cu||i<WS.intro,st=wsr(w);
      var m=!intro?'not yet':st.m?'learned \u2713':'learning '+(st.s||0)+'/3';
      return '<div class="wrow'+(isOff(w)?' off':'')+'" data-w="'+esc(w)+'"><span class="wt">'+esc(w)+(cu?' <span class="small">(added)</span>':'')+'</span><span class="wm'+(st.m?' got':'')+'">'+m+'</span>'+
@@ -958,7 +986,8 @@ function renderSettings(){var nm=getName()||{first:'',last:''},TR=load(K.trace,{
    '<label><input type="radio" name="rdm" value="off"'+(SET.read==='off'?' checked':'')+'> Off</label></div>'+
    '<h3>Letters</h3><div class="swrow">Letter sounds <span class="seg" data-set="lsnd"><button data-v="1"'+(SET.lsnd?' class="on"':'')+'>On</button><button data-v="0"'+(!SET.lsnd?' class="on"':'')+'>Off</button></span></div>'+
    '<div class="swrow">Letter names <span class="seg" data-set="lname"><button data-v="1"'+(SET.lname?' class="on"':'')+'>On</button><button data-v="0"'+(!SET.lname?' class="on"':'')+'>Off</button></span></div>'+
-   '<div class="small">After tracing a letter he hears &ldquo;A says /a/, like apple.&rdquo; Sounds off: just the letter name. Names off: just the sound. Both off: only a happy chime.</div>'+
+   '<div class="small">The built-in letter sounds are off to start with. After tracing a letter he hears just its name. Turn Letter sounds on to hear &ldquo;A says /a/, like apple.&rdquo; instead. A letter you recorded yourself always plays your own sound. Names off: just the sound. Both off: only a happy chime.</div>'+
+   '<button class="sbtn" id="recBtn">Record your own voice</button> <span class="small" id="recSum">'+recSummary()+'</span>'+
    '<button class="sbtn" id="chkBtn">Check sounds</button><div id="chkBox"></div>'+
    '<h3>Tracing</h3><div class="swrow">Tracing <span class="seg" data-set="trace"><button data-v="easy"'+(SET.trace==='easy'?' class="on"':'')+'>Easy</button><button data-v="careful"'+(SET.trace==='careful'?' class="on"':'')+'>Careful</button></span></div>'+
    '<div class="small">Easy lets the finger wander off the road a lot. Careful allows about half as much.</div><div>Big letters '+cnt('U',UP)+'/26, little letters '+cnt('L',LO)+'/26, numbers '+cnt('N',NU)+'/9, name '+((TR['name:first']|0)+(TR['name:last']|0))+' times.</div>'+
@@ -968,6 +997,7 @@ function renderSettings(){var nm=getName()||{first:'',last:''},TR=load(K.trace,{
   [].slice.call(document.querySelectorAll('#setBody .seg')).forEach(function(sg){sg.onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=sg.dataset.set,v=b.dataset.v;SET[k]=k==='trace'?v:v==='1';save(K.set,SET);
     [].slice.call(sg.children).forEach(function(x){x.classList.toggle('on',x===b);});};});
   $('chkBtn').onclick=function(){renderCheck();};
+  $('recBtn').onclick=function(){armAudio();RV.msg='';renderRecorder();};
   $('nSave').onclick=function(){var f=cleanName($('nFirst').value),l=cleanName($('nLast').value);if(f||l)save(K.name,{first:f,last:l});else{try{localStorage.removeItem(K.name);}catch(e){}}$('nFirst').value=f;$('nLast').value=l;$('nMsg').textContent='Saved.';};
   $('nClear').onclick=function(){try{localStorage.removeItem(K.name);}catch(e){}$('nFirst').value='';$('nLast').value='';$('nMsg').textContent='Cleared.';};
   confirmBtn('rWords',function(){var cu=customWords(),off=WS.off||{};WS={intro:START,w:{},custom:cu,off:off};save(K.words,WS);STARS.g=0;STARS.r=0;save(K.stars,STARS);renderSettings();});
@@ -987,12 +1017,101 @@ function renderSettings(){var nm=getName()||{first:'',last:''},TR=load(K.trace,{
   confirmBtn('rTrace',function(){save(K.trace,{});renderSettings();});}
 /* v4: grown-up Check sounds list: every letter's name and sound, to listen through in two minutes */
 function renderCheck(){var h='<div class="small">Tap Name or Sound. Play all goes A to Z (\u201cA says /a/, like apple\u201d).'+(soundOn?'':' <b>Sound is muted: turn it on first.</b>')+'</div><button class="sbtn" id="chkAll">Play all</button><button class="sbtn gray" id="chkStop">Stop</button><div id="chkGrid">';
-  LO.forEach(function(c){h+='<div class="chk" data-c="'+c+'"><span class="cl">'+inkSvg(c.toUpperCase()+c,{w:13})+'</span><button data-p="l_'+c+'">Name</button><button class="snd2" data-p="ls_'+c+'">Sound</button></div>';});
+  LO.forEach(function(c){h+='<div class="chk" data-c="'+c+'"><span class="cl">'+inkSvg(c.toUpperCase()+c,{w:13})+'</span><button data-p="l_'+c+'">Name</button><button class="snd2" data-p="'+(REC.raw['rs_'+c]?'rs_':'ls_')+c+'">Sound'+(REC.raw['rs_'+c]?' \u2605':'')+'</button></div>';});
   $('chkBox').innerHTML=h+'</div>';
   $('chkGrid').onclick=function(e){var b=e.target.closest('button');if(!b)return;armAudio();mark(b.closest('.chk').dataset.c);say([b.dataset.p],function(){mark(null);});};
   function mark(c){[].slice.call(document.querySelectorAll('#chkGrid .chk')).forEach(function(x){x.classList.toggle('playing',x.dataset.c===c);});}
-  $('chkAll').onclick=function(){armAudio();var i=0;(function nx(){if(i>=LO.length||$('settings').classList.contains('hidden')){mark(null);return;}var c=LO[i++];mark(c);var el=document.querySelector('#chkGrid .chk[data-c="'+c+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});say(['ls_'+c],function(){setTimeout(nx,350);});})();};
+  $('chkAll').onclick=function(){armAudio();var i=0;(function nx(){if(i>=LO.length||$('settings').classList.contains('hidden')){mark(null);return;}var c=LO[i++];mark(c);var el=document.querySelector('#chkGrid .chk[data-c="'+c+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});say([REC.raw['rs_'+c]?'rs_'+c:'ls_'+c],function(){setTimeout(nx,350);});})();};
   $('chkStop').onclick=function(){stopVoice();mark(null);};}
+/* ---------- v5: grown-up voice recordings. Kept ONLY in this tablet's IndexedDB; nothing is ever uploaded ---------- */
+var RECMAX=4000,RECST={on:false,id:null,ctl:null,timer:null,tick:null,t0:0};
+function recDb(){return new Promise(function(ok,no){try{var r=indexedDB.open('rs_rec',1);r.onupgradeneeded=function(){r.result.createObjectStore('r');};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};r.onblocked=function(){no(0);};}catch(e){no(e);}});}
+function recIdb(mode,fn){return recDb().then(function(db){return new Promise(function(ok,no){var tx=db.transaction('r',mode);fn(tx.objectStore('r'));tx.oncomplete=function(){db.close();ok();};tx.onerror=tx.onabort=function(){db.close();no(tx.error);};});});}
+function recLoadAll(){return recDb().then(function(db){return new Promise(function(ok,no){var o={},tx=db.transaction('r','readonly'),c=tx.objectStore('r').openCursor();c.onsuccess=function(){var cu=c.result;if(cu){o[cu.key]=cu.value;cu['continue']();}};tx.oncomplete=function(){db.close();ok(o);};tx.onerror=function(){db.close();no(tx.error);};});});}
+REC.ready=recLoadAll().then(function(o){Object.keys(o).forEach(function(k){if(!REC.raw[k]&&o[k]&&o[k].data)REC.raw[k]=o[k];});recDecodeAll();}).catch(function(){REC.mem=true;});
+function recTrim(b){var n=b.length,sr=b.sampleRate,ch=b.numberOfChannels,d=[],c,i,pk=0;for(c=0;c<ch;c++)d.push(b.getChannelData(c));
+  function lv(i){var v=0;for(var c=0;c<ch;c++){var a=Math.abs(d[c][i]);if(a>v)v=a;}return v;}
+  for(i=0;i<n;i++){var v=lv(i);if(v>pk)pk=v;}
+  if(pk<0.004)return null;/* silence: nothing was heard */
+  var th=Math.max(0.01,pk*0.06),a=0,z=n-1;while(a<n&&lv(a)<th)a++;while(z>a&&lv(z)<th)z--;
+  a=Math.max(0,a-Math.round(sr*.06));z=Math.min(n-1,z+Math.round(sr*.15));
+  var len=Math.min(z-a+1,Math.round(sr*(RECMAX/1000+.3))),o=ac.createBuffer(1,len,sr),od=o.getChannelData(0),g=Math.min(4,.85/pk),f=Math.round(sr*.01);
+  for(i=0;i<len;i++){var s=0;for(c=0;c<ch;c++)s+=d[c][a+i];s=s/ch*g;if(i<f)s*=i/f;if(len-i<f)s*=(len-i)/f;od[i]=Math.max(-1,Math.min(1,s));}
+  return o;}
+function recDecode(id){if(REC.buf[id])return Promise.resolve(REC.buf[id]);var r=REC.raw[id];if(!r||!ac)return Promise.reject(0);
+  return REC.pend[id]||(REC.pend[id]=new Promise(function(ok,no){try{var p=ac.decodeAudioData(r.data.slice(0),ok,no);if(p&&p.then)p.then(ok,no);}catch(e){no(e);}}).then(function(b){var t=recTrim(b);if(!t)throw 0;REC.buf[id]=t;delete REC.pend[id];return t;},function(e){delete REC.pend[id];throw e;}));}
+function recDecodeAll(){if(!ac)return;Object.keys(REC.raw).forEach(function(id){recDecode(id).catch(function(){});});}
+function recMime(){if(!window.MediaRecorder)return null;var L=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];for(var i=0;i<L.length;i++){try{if(MediaRecorder.isTypeSupported(L[i]))return L[i];}catch(e){}}return '';}
+function recMic(){var md=navigator.mediaDevices;if(!md||!md.getUserMedia)return Promise.reject({name:'NoApi'});
+  return md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}).catch(function(e){if(e&&e.name==='OverconstrainedError')return md.getUserMedia({audio:true});throw e;});}
+function blobBuf(bl){return new Promise(function(ok,no){var fr=new FileReader();fr.onload=function(){ok(fr.result);};fr.onerror=no;fr.readAsArrayBuffer(bl);});}
+function wavEncode(chunks,sr){var n=0,i,j;chunks.forEach(function(c){n+=c.length;});var ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+  function w(o,t){for(var k=0;k<t.length;k++)v.setUint8(o+k,t.charCodeAt(k));}
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  var o=44;chunks.forEach(function(c){for(j=0;j<c.length;j++){var x=Math.max(-1,Math.min(1,c[j]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}});return ab;}
+/* start recording: MediaRecorder (webm/opus if possible), else a WebAudio PCM capture saved as WAV */
+function recBegin(){return recMic().then(function(stream){
+  function rel(){stream.getTracks().forEach(function(t){try{t.stop();}catch(e){}});}
+  var mime=recMime();
+  if(mime!==null&&!window.__rsNoMR){try{
+    var mr=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream),parts=[];
+    var fin=new Promise(function(ok,no){mr.onstop=function(){rel();var t=mr.mimeType||mime||'audio/webm';blobBuf(new Blob(parts,{type:t})).then(function(d){ok({type:t,data:d});},no);};mr.onerror=function(){rel();no(0);};});
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)parts.push(e.data);};mr.start();
+    return {stop:function(){try{if(mr.state!=='inactive')mr.stop();else rel();}catch(e){rel();}return fin;},abort:function(){try{mr.onstop=null;if(mr.state!=='inactive')mr.stop();}catch(e){}rel();}};
+  }catch(e){}}
+  armAudio();if(!ac||!ac.createScriptProcessor){rel();throw {name:'NoApi'};}
+  var src=ac.createMediaStreamSource(stream),pr=ac.createScriptProcessor(4096,1,1),mu=ac.createGain(),chunks=[];mu.gain.value=0;
+  pr.onaudioprocess=function(e){chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));};src.connect(pr);pr.connect(mu);mu.connect(ac.destination);
+  function off(){rel();pr.onaudioprocess=null;try{src.disconnect();pr.disconnect();mu.disconnect();}catch(e){}}
+  return {stop:function(){off();return Promise.resolve({type:'audio/wav',data:wavEncode(chunks,ac.sampleRate)});},abort:off};
+});}
+function recAbort(){if(!RECST.on)return;clearTimeout(RECST.timer);clearInterval(RECST.tick);try{RECST.ctl.abort();}catch(e){}RECST.on=false;RECST.id=null;RECST.ctl=null;}
+function recSave(id,res){REC.raw[id]={type:res.type,data:res.data,t:Date.now()};delete REC.buf[id];delete REC.pend[id];
+  return recDecode(id).then(function(){return recIdb('readwrite',function(st){st.put(REC.raw[id],id);}).catch(function(){REC.mem=true;});},function(){delete REC.raw[id];throw 'quiet';});}
+function recDelete(id){delete REC.raw[id];delete REC.buf[id];delete REC.pend[id];return recIdb('readwrite',function(st){st['delete'](id);}).catch(function(){});}
+function recDeleteAll(){REC.raw={};REC.buf={};REC.pend={};return recIdb('readwrite',function(st){st.clear();}).catch(function(){});}
+function recSummary(){var k=Object.keys(REC.raw),a=k.filter(function(x){return x.indexOf('rs_')===0;}).length,b=k.filter(function(x){return x.indexOf('l_')===0;}).length,c=k.filter(function(x){return x.indexOf('w_')===0;}).length;
+  return k.length?'Recorded: '+a+' letter sounds, '+b+' letter names, '+c+' words.':'Nothing recorded yet.';}
+var RV={tab:'L',sel:'a',msg:''};
+var MICSVG='<svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true"><rect x="44" y="12" width="32" height="58" rx="16" fill="#90A4AE"/><path d="M30 56 q0 30 30 30 q30 0 30 -30" fill="none" stroke="#90A4AE" stroke-width="8" stroke-linecap="round"/><path d="M60 86 v22 M42 108 h36" stroke="#90A4AE" stroke-width="8" stroke-linecap="round"/><circle cx="60" cy="60" r="52" fill="none" stroke="#E53935" stroke-width="9"/><path d="M24 96 L96 24" stroke="#E53935" stroke-width="9" stroke-linecap="round"/></svg>';
+function recSlots(){if(RV.tab==='L')return [{id:'rs_'+RV.sel,label:'Sound',hint:'the sound it makes, like \u201cbuh\u201d'},{id:'l_'+RV.sel,label:'Name (optional)',hint:'the letter\u2019s name, like \u201cbee\u201d'}];
+  return [{id:'w_'+RV.sel.toLowerCase(),label:'Word',hint:'say the word'}];}
+function recTitle(){return RV.tab==='L'?'Letter '+RV.sel.toUpperCase()+' '+RV.sel:'Word \u201c'+RV.sel+'\u201d';}
+function recMicMsg(e){var n=e&&e.name||'';
+  if(n==='NotAllowedError'||n==='SecurityError'||n==='PermissionDeniedError')return MICSVG+'<div><b>The microphone is blocked.</b><br>Grown-up: allow it for this app. In Silk open the menu (\u22EE) \u203A Settings \u203A Site settings \u203A Microphone, find this site and choose Allow (or tap the padlock by the web address). Then tap Record again.</div>';
+  if(n==='NotFoundError'||n==='DevicesNotFoundError')return MICSVG+'<div><b>No microphone found.</b><br>Grown-up: this tablet did not report a microphone. Check that nothing else is using it, then try again.</div>';
+  return MICSVG+'<div><b>Recording does not work here.</b><br>Grown-up: this browser cannot record from the microphone. Open the app in Silk and allow the microphone in Site settings.</div>';}
+function renderRecorder(){var body=$('setBody'),top=body.scrollTop,sl=recSlots(),h='';
+  h+='<button class="sbtn gray" id="recBack">\u2039 Back to settings</button><h3>Record your own voice</h3>'+
+   '<div class="small">Say it in your own voice. It is saved only on this tablet and never sent anywhere. A recording plays instead of the built-in voice. Up to 4 seconds; quiet at the start and end is trimmed. Kids never see this screen.'+(soundOn?'':' <b>Sound is muted: turn it on to hear recordings.</b>')+(REC.mem?' <b>This browser would not keep recordings after closing.</b>':'')+'</div>'+
+   '<div class="swrow"><span class="seg" id="recTabs"><button data-t="L"'+(RV.tab==='L'?' class="on"':'')+'>Letters</button><button data-t="W"'+(RV.tab==='W'?' class="on"':'')+'>Words</button></span></div>';
+  h+='<div id="recMsg" class="'+(RV.msg?'':'hidden')+'">'+(RV.msg||'')+'</div>';
+  h+='<div id="recEd"><div class="rtitle">'+esc(recTitle())+'</div>';
+  sl.forEach(function(x){var has=!!REC.raw[x.id],me=RECST.on&&RECST.id===x.id,busy=RECST.on&&!me;
+    h+='<div class="rrow'+(me?' live':'')+'" data-id="'+esc(x.id)+'"><div class="rlab"><b>'+x.label+'</b> <span class="small">'+x.hint+'</span><div class="rst">'+(me?'<i class="reddot"></i> Recording\u2026 <span id="recT">0.0</span> s':has?'\u2713 Recorded':'Not recorded')+'</div></div>'+
+     '<button class="rb red" data-a="rec"'+(busy?' disabled':'')+'>'+(me?'\u25A0 Stop':'\u25CF Record')+'</button>'+
+     '<button class="rb grn" data-a="play"'+(has&&!RECST.on?'':' disabled')+'>\u25B6 Play</button>'+
+     '<button class="rb gry" data-a="del"'+(has&&!RECST.on?'':' disabled')+'>Delete</button></div>';});
+  h+='</div><div class="small">Tap Record, say it, tap Stop (it also stops by itself after 4 seconds). Dots: <i class="d1 lg"></i> sound recorded <i class="d2 lg"></i> name recorded <i class="d3 lg"></i> word recorded.</div>';
+  h+='<div id="recGrid" class="'+(RV.tab==='L'?'':'words')+'">';
+  if(RV.tab==='L')LO.forEach(function(c){h+='<button class="rtile'+(RV.sel===c?' sel':'')+'" data-k="'+c+'" aria-label="letter '+c+'"><span class="cl">'+inkSvg(c.toUpperCase()+c,{w:13})+'</span>'+(REC.raw['rs_'+c]?'<i class="d1"></i>':'')+(REC.raw['l_'+c]?'<i class="d2"></i>':'')+'</button>';});
+  else allListWords().forEach(function(w){h+='<button class="rchip'+(RV.sel===w?' sel':'')+'" data-k="'+esc(w)+'">'+esc(w)+(REC.raw[wid(w)]?'<i class="d3"></i>':'')+'</button>';});
+  h+='</div><div class="small" id="recSum2">'+recSummary()+'</div><button class="sbtn warn" id="recAll">Delete all recordings</button>';
+  body.innerHTML=h;body.scrollTop=top;
+  $('recBack').onclick=function(){recAbort();renderSettings();};
+  $('recTabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;recAbort();RV.tab=b.dataset.t;RV.sel=RV.tab==='L'?'a':allListWords()[0];RV.msg='';renderRecorder();};
+  $('recGrid').onclick=function(e){var b=e.target.closest('button');if(!b)return;if(RECST.on)return;sfx.pick();RV.sel=b.dataset.k;RV.msg='';renderRecorder();body.scrollTop=0;};
+  $('recEd').onclick=function(e){var b=e.target.closest('button');if(!b||b.disabled)return;var id=b.closest('.rrow').dataset.id,a=b.dataset.a;armAudio();
+    if(a==='play'){say([id]);}
+    else if(a==='del'){recDelete(id).then(function(){renderRecorder();});}
+    else if(a==='rec'){if(RECST.on&&RECST.id===id){recFinish();}else if(!RECST.on){stopVoice();recStart(id);}}};
+  confirmBtn('recAll',function(){recAbort();recDeleteAll().then(function(){renderRecorder();});});}
+function recStart(id){RV.msg='';recBegin().then(function(ctl){RECST.on=true;RECST.id=id;RECST.ctl=ctl;RECST.t0=Date.now();
+    RECST.timer=setTimeout(recFinish,RECMAX);RECST.tick=setInterval(function(){var el=$('recT');if(el)el.textContent=((Date.now()-RECST.t0)/1000).toFixed(1);},100);renderRecorder();},
+    function(e){RV.msg=recMicMsg(e);renderRecorder();});}
+function recFinish(){if(!RECST.on)return;var id=RECST.id,ctl=RECST.ctl;clearTimeout(RECST.timer);clearInterval(RECST.tick);RECST.on=false;RECST.id=null;RECST.ctl=null;
+  ctl.stop().then(function(res){return recSave(id,res);}).then(function(){RV.msg='';},function(e){RV.msg=MICSVG+'<div><b>I could not hear anything.</b><br>Grown-up: move the tablet closer to your mouth and try again.</div>';}).then(function(){if(!$('settings').classList.contains('hidden'))renderRecorder();});}
+
 function confirmBtn(id,fn){var b=$(id),armed=false,t0=b.textContent;b.onclick=function(){if(!armed){armed=true;b.textContent='Tap again to reset';setTimeout(function(){armed=false;if(b.isConnected)b.textContent=t0;},4000);}else fn();};}
 
 /* ---------- lock + boot ---------- */
@@ -1004,10 +1123,10 @@ $('resumeBtn').innerHTML=I.play;$('logo').innerHTML=logoSvg();
 var lock=KidsKit.lock.init({
   storageKey:K.lock,historyKey:'rs',buttons:['lockHome','lockG','lockP','lockT','lockR','lockB'],
   hideSizeButtonsWhenLocked:false,allowInputSelect:true,scrollAllow:'#tgrid,#progBody,#setBody',preventGestures:true,
-  onLockNow:function(){armAudio();sfx.pick();if(!$('settings').classList.contains('hidden'))stopVoice();$('settings').classList.add('hidden');},
+  onLockNow:function(){armAudio();recAbort();sfx.pick();if(!$('settings').classList.contains('hidden'))stopVoice();$('settings').classList.add('hidden');},
   onResume:function(){armAudio();},onUnlock:function(){sfx.pick();}
 });
-lock.onChange&&lock.onChange(function(){if(lock.isLocked())$('settings').classList.add('hidden');});
+lock.onChange&&lock.onChange(function(){if(lock.isLocked()){recAbort();$('settings').classList.add('hidden');}});
 setSnd();renderHome();
 KidsKit.registerSW();
 
@@ -1032,7 +1151,7 @@ window.__rs={
   set:function(){return JSON.parse(JSON.stringify(SET));},isDot:isDot,tol:function(){return tol(1);},parked:function(){return G.parked;},
   dotPos:function(){if(!isDot())return null;var svg=$('tSvg'),m=svg.getScreenCTM(),dp=T0.g.strokes[T0.stroke][0],pt=svg.createSVGPoint();pt.x=dp[0];pt.y=dp[1];var r=pt.matrixTransform(m);var cb=$('tcar').getBoundingClientRect();return{x:r.x,y:r.y,car:[cb.left+cb.width/2,cb.top+cb.height/2]};},
   playing:function(){return !!curSrc;},voiceTok:function(){return voiceTok;},stickerEvery:3,
-  setVoices:function(fn){localVoices=fn;},showPop:function(w){showPicPop(w,null);},tcount:function(){return TCNT;},doubt:function(id,v){if(id)DOUBTFUL[id]=v;return DOUBTFUL;},nameSound:function(c){return nameSound(c);}
+  setVoices:function(fn){localVoices=fn;},showPop:function(w){showPicPop(w,null);},tcount:function(){return TCNT;},sayWord:function(w){return sayWord(w);},rec:function(){return{ids:Object.keys(REC.raw).sort(),dec:Object.keys(REC.buf).sort(),on:RECST.on,mem:REC.mem,types:Object.keys(REC.raw).map(function(k){return REC.raw[k].type;})};},recReady:function(){return REC.ready;},recMax:RECMAX,doubt:function(id,v){if(id)DOUBTFUL[id]=v;return DOUBTFUL;},nameSound:function(c){return nameSound(c);}
 };
 })();
 </script>
