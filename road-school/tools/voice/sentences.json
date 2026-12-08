@@ -1,0 +1,514 @@
+[
+{
+"k": "the",
+"t": "I see the bus.",
+"p": [
+"bus"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "a",
+"t": "I see a car.",
+"p": [
+"car"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "i",
+"t": "I see a dog.",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "see",
+"t": "I see a train.",
+"p": [
+"train"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "go",
+"t": "We go to the house.",
+"p": [
+"house"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "to",
+"t": "We go to the boat.",
+"p": [
+"boat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "and",
+"t": "I see a dog and a cat.",
+"p": [
+"dog",
+"cat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "is",
+"t": "The ball is big.",
+"p": [
+"ball"
+],
+"col": null,
+"s": 1.3,
+"word": true,
+"num": null
+},
+{
+"k": "my",
+"t": "My car is red.",
+"p": [
+"car"
+],
+"col": "red",
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "can",
+"t": "I can see a fish.",
+"p": [
+"fish"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "up",
+"t": "The plane can go up.",
+"p": [
+"plane"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "we",
+"t": "We can see the sun.",
+"p": [
+"sun"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "look",
+"t": "Look, I see a truck.",
+"p": [
+"truck"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "red",
+"t": "I see a red car.",
+"p": [
+"car"
+],
+"col": "red",
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "big",
+"t": "I see a big bus.",
+"p": [
+"bus"
+],
+"col": null,
+"s": 1.3,
+"word": true,
+"num": null
+},
+{
+"k": "you",
+"t": "Can you see the dog?",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "it",
+"t": "It is a boat.",
+"p": [
+"boat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "in",
+"t": "The dog is in the car.",
+"p": [
+"dog",
+"car"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "play",
+"t": "We play ball.",
+"p": [
+"ball"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "said",
+"t": "The cat said, look!",
+"p": [
+"cat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "me",
+"t": "The dog can see me.",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "here",
+"t": "The bus is here.",
+"p": [
+"bus"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "run",
+"t": "The dog can run.",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "jump",
+"t": "The cat can jump.",
+"p": [
+"cat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "help",
+"t": "Help me, dog!",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "come",
+"t": "Come here, car!",
+"p": [
+"car"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "down",
+"t": "The ball can go down.",
+"p": [
+"ball"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "find",
+"t": "I can find a fish.",
+"p": [
+"fish"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "for",
+"t": "A fish for the cat.",
+"p": [
+"fish",
+"cat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "funny",
+"t": "The dog is funny.",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "little",
+"t": "I see a little car.",
+"p": [
+"car"
+],
+"col": null,
+"s": 0.6,
+"word": true,
+"num": null
+},
+{
+"k": "make",
+"t": "We make a boat.",
+"p": [
+"boat"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "not",
+"t": "The bus is not little.",
+"p": [
+"bus"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "one",
+"t": "I see one sun.",
+"p": [
+"sun"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": "1"
+},
+{
+"k": "three",
+"t": "I see three fish.",
+"p": [
+"fish",
+"fish",
+"fish"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": "3"
+},
+{
+"k": "two",
+"t": "I see two dogs.",
+"p": [
+"dog",
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": "2"
+},
+{
+"k": "where",
+"t": "Where is the dog?",
+"p": [
+"dog"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "yellow",
+"t": "I see a yellow bus.",
+"p": [
+"bus"
+],
+"col": "yellow",
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "blue",
+"t": "I see a blue boat.",
+"p": [
+"boat"
+],
+"col": "blue",
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "away",
+"t": "The plane can go away.",
+"p": [
+"plane"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "x1",
+"t": "I see a truck.",
+"p": [
+"truck"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+},
+{
+"k": "x2",
+"t": "I see the boat.",
+"p": [
+"boat"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+},
+{
+"k": "x3",
+"t": "I see a plane.",
+"p": [
+"plane"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+},
+{
+"k": "x4",
+"t": "I see the sun.",
+"p": [
+"sun"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+},
+{
+"k": "x5",
+"t": "I see a cat.",
+"p": [
+"cat"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+},
+{
+"k": "x6",
+"t": "I see the house.",
+"p": [
+"house"
+],
+"col": null,
+"s": 1,
+"word": false,
+"num": null
+}
+]
