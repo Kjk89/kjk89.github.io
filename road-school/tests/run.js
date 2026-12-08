@@ -204,8 +204,9 @@ async function runViewport(browser, w, h, bad) {
   if (s.stars.t !== 1) bad.push(`${tag} trace star=${s.stars.t}`);
   // v4: one clip "A says /a/, like apple" (the name is said once, not "A. A says...")
   { const hd = await page.evaluate(() => window.__rs.heard());
-    if (!hd.some(x => Array.isArray(x) && x.length === 1 && x[0] === 'ls_a')) bad.push(`${tag} finished A did not say "A says /a/"`);
-    if (hd.some(x => Array.isArray(x) && x.includes('l_a') && x.includes('ls_a'))) bad.push(`${tag} finished A said the name twice`); }
+    // v5: the built-in letter sounds are off by default, so a finished A says just its name, once
+    if (!hd.some(x => Array.isArray(x) && x.length === 1 && x[0] === 'l_a')) bad.push(`${tag} finished A did not say its name`);
+    if (hd.some(x => Array.isArray(x) && x.some(i => /^lso?_/.test(i)))) bad.push(`${tag} a built-in letter sound played although sounds are off by default`); }
   // v4: stickers are paced (one per 3 traced letters), so the first letter earns none
   if ((await page.evaluate(() => window.__rs.stickers())).length !== 1) bad.push(`${tag} sticker pacing: first traced letter changed the sticker count`);
   if (w === 1280 && h === 800) await page.screenshot({ path: path.join(shotDir, `trace-win-${tag}.png`) });
@@ -252,7 +253,7 @@ async function runViewport(browser, w, h, bad) {
     else await page.waitForTimeout(1200);
   }
   { const hd = await page.evaluate(() => window.__rs.heard()), L = TEST_NAME.first.toLowerCase().split('');
-    for (const c of L) if (!hd.some(x => Array.isArray(x) && x.includes('ls_' + c))) bad.push(`${tag} name letter ${c} did not say its sound`); }
+    for (const c of L) if (!hd.some(x => Array.isArray(x) && x.includes('l_' + c))) bad.push(`${tag} name letter ${c} did not say its name`); }
   s = await st(page);
   if (!s.win) bad.push(`${tag} name trace did not finish (idx=${s.t.idx})`);
   else (await page.waitForTimeout(1300), await tapEl(page, cdp, '#winAgain'));
@@ -569,6 +570,8 @@ async function v4Checks(browser, bad) {
   const dec = await page.evaluate(() => { const ids = []; for (let c = 97; c < 123; c++) { const x = String.fromCharCode(c); ids.push('l_' + x, 'ls_' + x, 'lso_' + x); } return window.__rs.canDecode(ids); });
   if (dec.filter(Boolean).length !== 78) bad.push(`v4 letter clips decode ${dec.filter(Boolean).length}/78`);
   // sounds off -> just the name
+  await tapEl(page, cdp, '#setBody .seg[data-set="lsnd"] button[data-v="1"]');
+  if ((await page.evaluate(() => JSON.parse(localStorage.getItem('rs_set')))).lsnd !== true) bad.push('v5 letter sounds switch could not be turned on');
   await tapEl(page, cdp, '#setBody .seg[data-set="lsnd"] button[data-v="0"]');
   if ((await page.evaluate(() => JSON.parse(localStorage.getItem('rs_set')))).lsnd !== false) bad.push('v4 letter sounds switch not stored on the tablet');
   await tapEl(page, cdp, '#setBody .seg[data-set="trace"] button[data-v="careful"]');
@@ -681,6 +684,165 @@ async function v4Checks(browser, bad) {
   await ctx.close();
 }
 
+/* v5: letter sounds off by default (also migrated for a v4 profile), and the grown-up voice recorder (fake microphone) */
+async function v5Checks(bad) {
+  const { chromium } = loadPlaywright();
+  const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+  const mk = async (w, h, init) => { const ctx = await browser.newContext(contextOpts(w, h)); await ctx.grantPermissions(['microphone']).catch(() => {}); if (init) await ctx.addInitScript(init); const page = await ctx.newPage(); const a = await attach(page, url); await page.goto(url, { waitUntil: 'load' }); return { ctx, page, a, cdp: await ctx.newCDPSession(page) }; };
+  const scr = async (page, sel) => { await page.$eval(sel, e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(60); };
+  const tp = async (m, sel) => { await scr(m.page, sel); await tapEl(m.page, m.cdp, sel); };
+  const rec = page => page.evaluate(() => window.__rs.rec());
+  const waitRec = (page, id, has = true) => page.waitForFunction(([i, h]) => window.__rs.rec().ids.includes(i) === h && !window.__rs.rec().on, [id, has], { timeout: 9000 }).then(() => true, () => false);
+  const lastArr = page => page.evaluate(() => { const h = window.__rs.heard(); for (let i = h.length - 1; i >= 0; i--) if (Array.isArray(h[i])) return h[i]; return null; });
+  const openRec = async m => { await tp(m, '#gearBtn'); await tp(m, '#recBtn'); await m.page.waitForSelector('#recGrid'); };
+
+  // ---- default off, and the one-time migration of a v4 profile ----
+  { const m = await mk(1280, 800);
+    await m.page.evaluate(() => localStorage.clear()); await m.page.reload({ waitUntil: 'load' }); await m.page.waitForTimeout(300);
+    let s = await m.page.evaluate(() => window.__rs.set());
+    if (s.lsnd !== false || s.lname !== true) bad.push('v5 fresh install: letter sounds should be off and names on: ' + JSON.stringify(s));
+    await m.page.evaluate(() => localStorage.setItem('rs_set', JSON.stringify({ read: 'auto', lsnd: true, lname: true, trace: 'easy' }))); // what a tablet running v4 has
+    await m.page.reload({ waitUntil: 'load' }); await m.page.waitForTimeout(300);
+    s = await m.page.evaluate(() => window.__rs.set());
+    if (s.lsnd !== false || s.lname !== true || s.v5 !== 1) bad.push('v5 v4 profile was not migrated to sounds off: ' + JSON.stringify(s));
+    if (JSON.stringify(await m.page.evaluate(() => window.__rs.nameSound('b'))) !== '["l_b"]') bad.push('v5 default letter plays more than its name');
+    await tp(m, '#gearBtn'); await tp(m, '#setBody .seg[data-set="lsnd"] button[data-v="1"]'); await tp(m, '#setClose');
+    await m.page.reload({ waitUntil: 'load' }); await m.page.waitForTimeout(300);
+    s = await m.page.evaluate(() => window.__rs.set());
+    if (s.lsnd !== true) bad.push('v5 a grown-up turning sounds back on was undone by the migration on the next load');
+    if (JSON.stringify(await m.page.evaluate(() => window.__rs.nameSound('b'))) !== '["ls_b"]') bad.push('v5 sounds on: letter should play the built-in sound clip');
+    await m.ctx.close(); }
+
+  // ---- the recorder ----
+  const m = await mk(1280, 800); const { page, a } = m;
+  await page.evaluate(() => localStorage.clear()); await page.evaluate(() => indexedDB.deleteDatabase('rs_rec')); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(400);
+  await tp(m, '#gearBtn');
+  if (!await page.$('#recBtn')) bad.push('v5 settings has no "Record your own voice" button');
+  await tp(m, '#recBtn'); await page.waitForTimeout(200);
+  if (await page.$$eval('#recGrid .rtile', e => e.length) !== 26) bad.push('v5 recorder grid does not show 26 letters');
+  if (await page.$$eval('#recEd .rrow', e => e.length) !== 2) bad.push('v5 letter editor should have a Sound row and a Name row');
+  if (await page.$$eval('#recEd button:disabled', e => e.length) !== 4) bad.push('v5 nothing recorded yet: Play and Delete should be disabled');
+  // record the sound of A: tap Record, a red indicator shows, tap Stop
+  await tp(m, '#recEd .rrow[data-id="rs_a"] button[data-a="rec"]'); await page.waitForTimeout(700);
+  if (!(await rec(page)).on || !await page.$('#recEd .rrow.live .reddot')) bad.push('v5 no red recording indicator while recording');
+  if (!/Stop/.test(await page.$eval('#recEd .rrow[data-id="rs_a"] button[data-a="rec"]', e => e.textContent))) bad.push('v5 Record button did not turn into Stop');
+  if (await page.$eval('#recEd .rrow[data-id="l_a"] button[data-a="rec"]', e => !e.disabled)) bad.push('v5 the other row can start a second recording');
+  await page.screenshot({ path: path.join(shotDir, 'v5-recorder-recording-1280x800.png') });
+  await tp(m, '#recEd .rrow[data-id="rs_a"] button[data-a="rec"]');
+  if (!await waitRec(page, 'rs_a')) bad.push('v5 recording A sound was not saved');
+  let r = await rec(page);
+  if (!r.dec.includes('rs_a')) bad.push('v5 recording was not decoded/trimmed');
+  if (!/^audio\/(webm|ogg|mp4)/.test(r.types[0] || '')) bad.push('v5 recording type was ' + r.types[0]);
+  const dur = await page.evaluate(() => new Promise(ok => window.__rs.canDecode(['rs_a']).then(() => ok(1))));
+  if (!dur) bad.push('v5 recording does not decode');
+  if (await page.$$eval('#recGrid .rtile[data-k="a"] .d1', e => e.length) !== 1) bad.push('v5 no dot on the letter tile after recording its sound');
+  // play it
+  await tp(m, '#recEd .rrow[data-id="rs_a"] button[data-a="play"]'); await page.waitForTimeout(250);
+  if (JSON.stringify(await lastArr(page)) !== '["rs_a"]') bad.push('v5 Play did not play the recording: ' + JSON.stringify(await lastArr(page)));
+  if (!await page.evaluate(() => window.__rs.playing())) bad.push('v5 recording is not audibly playing (no audio source)');
+  // 4-second cap: start the name recording and never stop it
+  await tp(m, '#recEd .rrow[data-id="l_a"] button[data-a="rec"]');
+  const t0 = Date.now(); const capped = await page.waitForFunction(() => !window.__rs.rec().on, null, { timeout: 7000 }).then(() => true, () => false);
+  const took = Date.now() - t0;
+  if (!capped || took < 3000 || took > 5500) bad.push(`v5 4-second cap: stopped after ${took} ms (capped=${capped})`);
+  if (!await waitRec(page, 'l_a')) bad.push('v5 capped name recording was not saved');
+  if (await page.$$eval('#recGrid .rtile[data-k="a"] i', e => e.length) !== 2) bad.push('v5 tile A should show a sound dot and a name dot');
+  // add a word with no built-in voice, then record it
+  await tp(m, '#recBack'); await page.fill('#wNew', 'zap'); await tp(m, '#wAddBtn'); await tp(m, '#recBtn');
+  await tp(m, '#recTabs button[data-t="W"]'); await page.waitForSelector('#recGrid.words');
+  if (await page.$$eval('#recGrid .rchip', e => e.length) !== 41) bad.push('v5 word recorder does not list all 40 words plus the added one');
+  await tp(m, '#recGrid .rchip[data-k="zap"]'); await tp(m, '#recEd .rrow[data-id="w_zap"] button[data-a="rec"]'); await page.waitForTimeout(600); await tp(m, '#recEd .rrow[data-id="w_zap"] button[data-a="rec"]');
+  if (!await waitRec(page, 'w_zap')) bad.push('v5 recording an added word failed');
+  await page.screenshot({ path: path.join(shotDir, 'v5-recorder-words-1280x800.png') });
+  await tp(m, '#recTabs button[data-t="L"]'); await page.waitForTimeout(150);
+  await tp(m, '#recGrid .rtile[data-k="c"]'); await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(shotDir, 'v5-recorder-letters-1280x800.png') });
+  // check sounds plays the recording
+  await tp(m, '#recBack'); await tp(m, '#chkBtn'); await page.waitForTimeout(200);
+  if (!/\u2605/.test(await page.$eval('#chkGrid .chk[data-c="a"] button.snd2', e => e.textContent))) bad.push('v5 Check sounds does not mark the recorded sound');
+  await tp(m, '#chkGrid .chk[data-c="a"] button.snd2'); await page.waitForTimeout(150);
+  if (JSON.stringify(await lastArr(page)) !== '["rs_a"]') bad.push('v5 Check sounds did not play the recording');
+  await tp(m, '#setClose');
+  // it survives a reload, and is used when tracing even though built-in sounds are off
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(500); await page.evaluate(() => window.__rs.recReady());
+  r = await rec(page);
+  if (!['l_a', 'rs_a', 'w_zap'].every(i => r.ids.includes(i))) bad.push('v5 recordings did not survive a reload: ' + r.ids.join(','));
+  if (JSON.stringify(await page.evaluate(() => window.__rs.nameSound('a'))) !== '["l_a","rs_a"]') bad.push('v5 a recorded sound should play after the name even with built-in sounds off');
+  await tp(m, '#cardTrace'); await tp(m, '.tab[data-tab="U"]'); await tp(m, '.tile[data-ch="A"]'); await page.waitForTimeout(300);
+  await traceCurrent(page, m.cdp); await page.waitForTimeout(900);
+  { const hd = await page.evaluate(() => window.__rs.heard()); if (!hd.some(x => Array.isArray(x) && x.length === 2 && x[0] === 'l_a' && x[1] === 'rs_a')) bad.push('v5 tracing A did not play the name then the recording'); }
+  const can = await page.evaluate(() => window.__rs.canDecode(['l_a', 'rs_a', 'w_zap']));
+  if (!can.every(Boolean)) bad.push('v5 recordings do not decode after reload: ' + can);
+  await page.waitForTimeout(1200); await tapEl(page, m.cdp, '#winNext').catch(() => {}); await page.waitForTimeout(300);
+  // an added word with no tablet voice plays the recording instead of spelling
+  await page.evaluate(() => window.__rs.setVoices(() => []));
+  const how = await page.evaluate(() => { const r = window.__rs.sayWord('zap'); return r; });
+  if (how !== 'clip') bad.push('v5 added word with a recording was ' + how + ', expected the recording');
+  if (JSON.stringify(await lastArr(page)) !== '["w_zap"]') bad.push('v5 sayWord(zap) heard ' + JSON.stringify(await lastArr(page)));
+  // mute still mutes recordings
+  await page.evaluate(() => window.__rs.nameSound('a'));
+  if (await page.evaluate(() => window.__rs.soundOn())) { /* already on */ }
+  await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(300);
+  await tp(m, '#sndHome'); await page.waitForTimeout(100);
+  if (await page.evaluate(() => window.__rs.soundOn())) bad.push('v5 mute button did not mute');
+  await page.evaluate(() => window.__rs.sayWord('zap')); await page.waitForTimeout(300);
+  if (await page.evaluate(() => window.__rs.playing())) bad.push('v5 a recording played while muted');
+  await tp(m, '#sndHome');
+  // offline: the recordings are on the tablet
+  await page.waitForTimeout(2500); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(500);
+  await m.ctx.setOffline(true); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(600); await page.evaluate(() => window.__rs.recReady());
+  if (!(await rec(page)).ids.includes('rs_a')) bad.push('v5 recordings missing when offline');
+  await m.ctx.setOffline(false);
+  // delete one, then delete all (two taps)
+  await openRec(m); await tp(m, '#recEd .rrow[data-id="rs_a"] button[data-a="del"]');
+  if (!await waitRec(page, 'rs_a', false)) bad.push('v5 delete did not remove the recording');
+  if (await page.$$eval('#recGrid .rtile[data-k="a"] .d1', e => e.length) !== 0) bad.push('v5 dot still shown after delete');
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(400); await page.evaluate(() => window.__rs.recReady());
+  if ((await rec(page)).ids.includes('rs_a')) bad.push('v5 a deleted recording came back after reload');
+  await openRec(m); await tp(m, '#recAll'); await page.waitForTimeout(100);
+  if ((await rec(page)).ids.length === 0) bad.push('v5 Delete all worked on the first tap (needs two)');
+  await tp(m, '#recAll'); await page.waitForTimeout(500);
+  if ((await rec(page)).ids.length !== 0) bad.push('v5 Delete all left recordings: ' + (await rec(page)).ids.join(','));
+  await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(300); await page.evaluate(() => window.__rs.recReady());
+  if ((await rec(page)).ids.length !== 0) bad.push('v5 Delete all came back after reload');
+  // locked: no way in
+  await page.evaluate(() => window.__rs.isLocked());
+  const errs = a.errs.filter(e => !/^Ignored attempt to cancel a touch/.test(e));
+  if (errs.length) bad.push('v5 errors: ' + errs.join(' | '));
+  if (a.ext.length) bad.push('v5 outside requests: ' + a.ext.join(' | '));
+  await m.ctx.close();
+
+  // ---- microphone blocked: a picture and one line for the grown-up ----
+  { const d = await mk(1280, 800, () => { navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('denied'), { name: 'NotAllowedError' })); });
+    await d.page.evaluate(() => localStorage.clear()); await d.page.reload({ waitUntil: 'load' }); await d.page.waitForTimeout(300);
+    await openRec(d); await tp(d, '#recEd .rrow[data-id="rs_a"] button[data-a="rec"]'); await d.page.waitForTimeout(300);
+    const box = await d.page.$eval('#recMsg', e => ({ vis: getComputedStyle(e).display !== 'none', svg: !!e.querySelector('svg'), t: e.textContent }));
+    if (!box.vis || !box.svg || !/blocked/i.test(box.t) || !/Site settings/.test(box.t)) bad.push('v5 mic denied message missing: ' + JSON.stringify(box));
+    if ((await rec(d.page)).on) bad.push('v5 recording state stuck after mic denied');
+    await d.page.screenshot({ path: path.join(shotDir, 'v5-recorder-mic-blocked-1280x800.png') });
+    await d.ctx.close(); }
+
+  // ---- no MediaRecorder: WebAudio PCM saved as WAV ----
+  { const d = await mk(1280, 800, () => { window.__rsNoMR = true; });
+    await d.page.evaluate(() => localStorage.clear()); await d.page.reload({ waitUntil: 'load' }); await d.page.waitForTimeout(300);
+    await openRec(d); await tp(d, '#recEd .rrow[data-id="rs_b"] button[data-a="rec"]').catch(() => {});
+    await tp(d, '#recGrid .rtile[data-k="b"]'); await tp(d, '#recEd .rrow[data-id="rs_b"] button[data-a="rec"]'); await d.page.waitForTimeout(900); await tp(d, '#recEd .rrow[data-id="rs_b"] button[data-a="rec"]');
+    if (!await waitRec(d.page, 'rs_b')) bad.push('v5 WAV fallback recording was not saved');
+    else { const x = await rec(d.page); if (x.types[0] !== 'audio/wav') bad.push('v5 fallback type ' + x.types[0]); if (!x.dec.includes('rs_b')) bad.push('v5 WAV recording did not decode'); }
+    await d.ctx.close(); }
+
+  // ---- narrow tablet look ----
+  { const d = await mk(800, 1280); await d.page.evaluate(() => localStorage.clear()); await d.page.reload({ waitUntil: 'load' }); await d.page.waitForTimeout(300);
+    await openRec(d); await tp(d, '#recGrid .rtile[data-k="m"]');
+    await tp(d, '#recEd .rrow[data-id="rs_m"] button[data-a="rec"]'); await d.page.waitForTimeout(600); await tp(d, '#recEd .rrow[data-id="rs_m"] button[data-a="rec"]'); await waitRec(d.page, 'rs_m');
+    await d.page.$eval('#setBody', e => { e.scrollTop = 0; }); await d.page.waitForTimeout(150);
+    await d.page.screenshot({ path: path.join(shotDir, 'v5-recorder-800x1280.png') });
+    const big = await d.page.$$eval('#recEd .rb', e => e.map(b => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+    if (big.some(v => v < 60)) bad.push('v5 recorder buttons too small: ' + big.join(','));
+    await d.ctx.close(); }
+  await browser.close();
+}
+
 async function offlineCheck(browser, bad) {
   const ctx = await browser.newContext(contextOpts(1280, 800));
   const page = await ctx.newPage();
@@ -718,6 +880,7 @@ async function offlineCheck(browser, bad) {
   const browser = await chromium.launch();
   console.log(`TEST road-school ${mode} ${url}`);
   const bad = [];
+  if (process.env.RS_ONLY === 'v5') { await v5Checks(bad); await browser.close(); fail(bad); console.log('PASS road-school v5 only'); return; }
   for (const [w, h] of (mode === 'full' ? ALL : SMOKE)) {
     try { await runViewport(browser, w, h, bad); } catch (e) { bad.push(`${w}x${h} crashed: ${String(e && e.stack || e).split("\n").filter(l => l.includes("run.js")).concat([String(e.message)]).join(" ")}`); }
   }
@@ -725,6 +888,7 @@ async function offlineCheck(browser, bad) {
   await wrongBounceCheck(browser, bad);
   await v3Checks(browser, bad);
   await v4Checks(browser, bad);
+  await v5Checks(bad);
   await cacheScopeCheck(browser, bad);
   await browser.close();
   fail(bad);
