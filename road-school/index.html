@@ -46,8 +46,8 @@ body.locked .lockbtn,body.locked .grownup{display:none!important}
 .car svg{width:100%;height:100%;display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.3))}
 .car.drive{transition:transform .95s cubic-bezier(.5,0,.8,.6),opacity .95s ease-in;z-index:8}
 .car.back{transition:transform .35s cubic-bezier(.3,1.4,.6,1)}
-.car.bin{transition:transform .75s cubic-bezier(.45,0,.7,.8);z-index:7}
-.car.bout{transition:transform .8s cubic-bezier(.2,1.35,.45,1);z-index:7}
+.car.bin{transition:transform .75s cubic-bezier(.45,0,.7,.8);z-index:4;pointer-events:none}
+.car.bout{transition:transform .8s cubic-bezier(.2,1.35,.45,1);z-index:4;pointer-events:none}
 .car.drag{z-index:9}
 .car.wiggle svg{animation:wig .5s}
 @keyframes wig{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px) rotate(-3deg)}40%{transform:translateX(10px) rotate(3deg)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}

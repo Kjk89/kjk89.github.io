@@ -95,6 +95,8 @@ async function runViewport(browser, w, h, bad) {
       const s2 = await st(page);
       if (s2.g.tries !== 1 || s2.g.parked !== 0) bad.push(`${tag} wrong tap state tries=${s2.g.tries}`);
       wrongDone = true;
+      // the right car must be tappable even while the wrong one is still bouncing over it (short screens)
+      await page.waitForTimeout(300);
     }
     const before = s.g.parked;
     await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
