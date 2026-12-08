@@ -49,7 +49,7 @@ for i in $(seq 1 20); do curl -sf "http://127.0.0.1:$PORT/$GAME/" >/dev/null && 
 node "$GAME/tests/run.js" smoke "http://127.0.0.1:$PORT/$GAME/"
 kill $HTTP_PID >/dev/null 2>&1 || true; trap - EXIT
 
-git add -A "$GAME/index.html" "$GAME/sw.js" "$GAME/sw-assets.json" "$GAME/manifest.webmanifest" "$GAME/icon.svg" "$GAME/kit" "$GAME/voice.js" "$GAME/tests" "$GAME/tools" "$GAME/README.md"
+git add -A "$GAME/index.html" "$GAME/sw.js" "$GAME/sw-assets.json" "$GAME/manifest.webmanifest" "$GAME/icon.svg" "$GAME/kit" "$GAME/voice.js" "$GAME/voice2.js" "$GAME/tests" "$GAME/tools" "$GAME/README.md"
 if git diff --cached --quiet; then echo "FAIL: nothing to commit" >&2; exit 1; fi
 if git diff --cached --name-only | grep -v "^$GAME/" ; then echo "FAIL: staged files outside $GAME/" >&2; exit 1; fi
 git commit -q -m "${MSG:-$GAME $NEW_CACHE}"
