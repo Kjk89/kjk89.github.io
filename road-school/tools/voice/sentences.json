@@ -1,7 +1,7 @@
 [
 {
 "k": "the",
-"t": "I see the bus.",
+"t": "The bus can go.",
 "p": [
 "bus"
 ],
@@ -23,7 +23,7 @@
 },
 {
 "k": "i",
-"t": "I see a dog.",
+"t": "I can see a dog.",
 "p": [
 "dog"
 ],
@@ -34,7 +34,7 @@
 },
 {
 "k": "see",
-"t": "I see a train.",
+"t": "We see a train.",
 "p": [
 "train"
 ],
@@ -56,9 +56,10 @@
 },
 {
 "k": "to",
-"t": "We go to the boat.",
+"t": "The dog can go to the house.",
 "p": [
-"boat"
+"dog",
+"house"
 ],
 "col": null,
 "s": 1,
@@ -67,7 +68,7 @@
 },
 {
 "k": "and",
-"t": "I see a dog and a cat.",
+"t": "The dog and the cat play.",
 "p": [
 "dog",
 "cat"
@@ -101,7 +102,7 @@
 },
 {
 "k": "can",
-"t": "I can see a fish.",
+"t": "The fish can jump.",
 "p": [
 "fish"
 ],
@@ -134,18 +135,18 @@
 },
 {
 "k": "look",
-"t": "Look, I see a truck.",
+"t": "Look, a big truck!",
 "p": [
 "truck"
 ],
 "col": null,
-"s": 1,
+"s": 1.3,
 "word": true,
 "num": null
 },
 {
 "k": "red",
-"t": "I see a red car.",
+"t": "The red car can go.",
 "p": [
 "car"
 ],
@@ -156,7 +157,7 @@
 },
 {
 "k": "big",
-"t": "I see a big bus.",
+"t": "It is a big bus.",
 "p": [
 "bus"
 ],
@@ -191,8 +192,7 @@
 "k": "in",
 "t": "The dog is in the car.",
 "p": [
-"dog",
-"car"
+"dogincar"
 ],
 "col": null,
 "s": 1,
@@ -201,7 +201,7 @@
 },
 {
 "k": "play",
-"t": "We play ball.",
+"t": "We can play ball.",
 "p": [
 "ball"
 ],
@@ -212,9 +212,9 @@
 },
 {
 "k": "said",
-"t": "The cat said, look!",
+"t": "The dog said, come and play!",
 "p": [
-"cat"
+"dog"
 ],
 "col": null,
 "s": 1,
@@ -223,9 +223,9 @@
 },
 {
 "k": "me",
-"t": "The dog can see me.",
+"t": "The cat can see me.",
 "p": [
-"dog"
+"cat"
 ],
 "col": null,
 "s": 1,
@@ -245,7 +245,7 @@
 },
 {
 "k": "run",
-"t": "The dog can run.",
+"t": "Run, dog, run!",
 "p": [
 "dog"
 ],
@@ -256,7 +256,7 @@
 },
 {
 "k": "jump",
-"t": "The cat can jump.",
+"t": "The cat can jump up.",
 "p": [
 "cat"
 ],
@@ -267,29 +267,7 @@
 },
 {
 "k": "help",
-"t": "Help me, dog!",
-"p": [
-"dog"
-],
-"col": null,
-"s": 1,
-"word": true,
-"num": null
-},
-{
-"k": "come",
-"t": "Come here, car!",
-"p": [
-"car"
-],
-"col": null,
-"s": 1,
-"word": true,
-"num": null
-},
-{
-"k": "down",
-"t": "The ball can go down.",
+"t": "Can you help me find the ball?",
 "p": [
 "ball"
 ],
@@ -299,10 +277,10 @@
 "num": null
 },
 {
-"k": "find",
-"t": "I can find a fish.",
+"k": "come",
+"t": "Come and see the train!",
 "p": [
-"fish"
+"train"
 ],
 "col": null,
 "s": 1,
@@ -310,8 +288,30 @@
 "num": null
 },
 {
+"k": "down",
+"t": "The plane can come down.",
+"p": [
+"plane"
+],
+"col": null,
+"s": 1,
+"word": true,
+"num": null
+},
+{
+"k": "find",
+"t": "Find the little fish.",
+"p": [
+"fish"
+],
+"col": null,
+"s": 0.6,
+"word": true,
+"num": null
+},
+{
 "k": "for",
-"t": "A fish for the cat.",
+"t": "The fish is for the cat.",
 "p": [
 "fish",
 "cat"
@@ -323,9 +323,9 @@
 },
 {
 "k": "funny",
-"t": "The dog is funny.",
+"t": "My cat is funny.",
 "p": [
-"dog"
+"cat"
 ],
 "col": null,
 "s": 1,
@@ -334,18 +334,18 @@
 },
 {
 "k": "little",
-"t": "I see a little car.",
+"t": "My little car is blue.",
 "p": [
 "car"
 ],
-"col": null,
+"col": "blue",
 "s": 0.6,
 "word": true,
 "num": null
 },
 {
 "k": "make",
-"t": "We make a boat.",
+"t": "We can make a boat.",
 "p": [
 "boat"
 ],
@@ -356,9 +356,9 @@
 },
 {
 "k": "not",
-"t": "The bus is not little.",
+"t": "The sun is not blue.",
 "p": [
-"bus"
+"sun"
 ],
 "col": null,
 "s": 1,
@@ -378,7 +378,7 @@
 },
 {
 "k": "three",
-"t": "I see three fish.",
+"t": "Three fish can play.",
 "p": [
 "fish",
 "fish",
@@ -391,7 +391,7 @@
 },
 {
 "k": "two",
-"t": "I see two dogs.",
+"t": "Two dogs can run.",
 "p": [
 "dog",
 "dog"
@@ -414,7 +414,7 @@
 },
 {
 "k": "yellow",
-"t": "I see a yellow bus.",
+"t": "Here is a yellow bus.",
 "p": [
 "bus"
 ],
@@ -425,7 +425,7 @@
 },
 {
 "k": "blue",
-"t": "I see a blue boat.",
+"t": "My boat is blue.",
 "p": [
 "boat"
 ],
@@ -458,7 +458,7 @@
 },
 {
 "k": "x2",
-"t": "I see the boat.",
+"t": "Look, a boat!",
 "p": [
 "boat"
 ],
@@ -469,7 +469,7 @@
 },
 {
 "k": "x3",
-"t": "I see a plane.",
+"t": "We see a plane.",
 "p": [
 "plane"
 ],
@@ -491,7 +491,7 @@
 },
 {
 "k": "x5",
-"t": "I see a cat.",
+"t": "A cat can run.",
 "p": [
 "cat"
 ],
@@ -502,7 +502,7 @@
 },
 {
 "k": "x6",
-"t": "I see the house.",
+"t": "Here is my house.",
 "p": [
 "house"
 ],
