@@ -7,6 +7,7 @@ const { ALL, SMOKE } = require('./config');
 const { contextOpts, attach, tapEl, holdUnlock, ensureDir } = require('./lib');
 const owen = require('./owen');
 const mason = require('./mason');
+const vfill = require('./vfill');
 
 const homeRe = /\/vehicle-play\/(#.*)?$/;
 async function settle(page) { await page.waitForLoadState('load').catch(() => {}); await page.waitForTimeout(500); }
@@ -17,7 +18,11 @@ async function visible(page, sel) {
     return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden';
   }, sel).catch(() => false);
 }
-async function dismissResume(page, cdp) { if (await visible(page, '#resume')) await tapEl(page, cdp, '#resumeBtn'); }
+async function dismissResume(page, cdp) {
+  // The tap-to-play overlay can appear a moment after a page loads while locked; wait for it, then tap the play button.
+  await page.waitForTimeout(700);
+  if (await visible(page, '#resume')) { await tapEl(page, cdp, '#resumeBtn'); await page.waitForTimeout(300); }
+}
 async function appHomeSel(page) { return (await visible(page, '#appHomeWho')) ? '#appHomeWho' : '#appHome'; }
 async function waitUrl(page, re, bad, what) {
   try { await page.waitForURL(re, { timeout: 8000 }); await settle(page); return true; }
@@ -262,9 +267,10 @@ async function run(browser, url, mode, shotDir) {
   await offlineCheck(browser, url, bad);
   const pb = await owen.run(browser, url + 'puzzles/', mode, shotDir && path.join(shotDir, 'puzzles'));
   pb.forEach(b => bad.push('puzzles: ' + b));
+  await vfill.run(browser, url, mode, shotDir && path.join(shotDir, 'fill'), bad);
   const vb = await mason.run(browser, url + 'vehicles/', mode, shotDir && path.join(shotDir, 'vehicles'));
   vb.forEach(b => bad.push('vehicles: ' + b));
   return bad;
 }
 
-module.exports = { run };
+module.exports = { run, runViewport };
