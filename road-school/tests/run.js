@@ -225,6 +225,93 @@ async function runViewport(browser, w, h, bad) {
   console.log(`  ${tag} done (${bad.length} issues so far)`);
 }
 
+
+// center of an element, and the on-screen transform of a car
+async function center(page, sel) { const bb = await (await page.$(sel)).boundingBox(); return [bb.x + bb.width / 2, bb.y + bb.height / 2, bb]; }
+async function carInfo(page, word) {
+  return page.evaluate(w => {
+    const c = document.querySelector(`#gStage .car[data-word="${w}"]`); if (!c) return null;
+    const r = c.getBoundingClientRect(), st = document.getElementById('gStage').getBoundingClientRect();
+    const hx = +c.dataset.x, hy = +c.dataset.y;
+    const off = Math.hypot((r.left - st.left) - hx, (r.top - st.top) - hy);
+    const gr = document.getElementById('garageEl').getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const inGarage = cx > gr.left && cx < gr.right && cy > gr.top && cy < gr.bottom;
+    return { off: Math.round(off), inGarage, gone: c.classList.contains('gone'), bouncing: !!c.dataset.bounce, opacity: getComputedStyle(c).opacity };
+  }, word);
+}
+async function dragTouch(page, cdp, x1, y1, x2, y2) {
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
+  for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 12, y: y1 + (y2 - y1) * i / 12 }] }); await page.waitForTimeout(16); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+// v2: a wrong car (tapped, then dragged) rolls into the garage and bounces back to its spot; all cars stay
+async function wrongBounceCheck(browser, bad) {
+  const ctx = await browser.newContext(contextOpts(1280, 800));
+  const page = await ctx.newPage();
+  const { errs } = await attach(page, url);
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(400);
+  const cdp = await ctx.newCDPSession(page);
+  await tapEl(page, cdp, '#cardGarage');
+  await page.waitForFunction(() => window.__rs.state().g.target, null, { timeout: 6000 }).catch(() => {});
+  for (const how of ['tap', 'drag']) {
+    const s = await st(page);
+    const wrong = s.g.choices.find(x => x !== s.g.target);
+    const sel = `#gStage .car[data-word="${wrong}"]`;
+    const carsBefore = await page.$$eval('#gStage .car:not(.gone)', e => e.length);
+    if (how === 'tap') await tapEl(page, cdp, sel);
+    else {
+      const [x1, y1] = await center(page, sel);
+      const gb = await (await page.$('#garageEl .door')).boundingBox();
+      await dragTouch(page, cdp, x1, y1, gb.x + gb.width / 2, gb.y + gb.height / 2);
+    }
+    await page.waitForTimeout(450);
+    const mid = await carInfo(page, wrong);
+    await page.waitForTimeout(1500);
+    const end = await carInfo(page, wrong);
+    const s2 = await st(page);
+    const carsAfter = await page.$$eval('#gStage .car:not(.gone)', e => e.length);
+    if (!end) { bad.push(`wrong-${how}: car disappeared`); continue; }
+    if (end.inGarage) bad.push(`wrong-${how}: wrong car left in the garage`);
+    if (end.off > 6) bad.push(`wrong-${how}: wrong car not back at its spot (off by ${end.off}px, mid ${mid && mid.off}px)`);
+    if (end.gone || end.opacity === '0') bad.push(`wrong-${how}: wrong car hidden`);
+    if (carsAfter !== carsBefore) bad.push(`wrong-${how}: cars ${carsBefore} -> ${carsAfter}`);
+    if (s2.g.target !== s.g.target) bad.push(`wrong-${how}: target changed`);
+    if (how === 'drag' && mid && mid.off < 20 && !mid.inGarage) bad.push(`wrong-drag: drag did not reach the garage (mid off ${mid.off}px)`);
+  }
+  // the right car still parks afterwards
+  const s = await st(page);
+  await tapEl(page, cdp, `#gStage .car[data-word="${s.g.target}"]`);
+  await page.waitForFunction(() => window.__rs.state().g.parked >= 1, null, { timeout: 5000 }).catch(() => bad.push('wrong-bounce: right car did not park afterwards'));
+  if (errs.length) bad.push('wrong-bounce errors: ' + errs.filter(e => !/^Ignored attempt/.test(e)).join(' | '));
+  await ctx.close();
+}
+// v2: Road School only deletes its own old caches; other games' caches on the same site survive
+async function cacheScopeCheck(browser, bad) {
+  const ctx = await browser.newContext(contextOpts(1280, 800));
+  const page = await ctx.newPage();
+  await page.goto(url, { waitUntil: 'load' });
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.waitForTimeout(800);
+  await page.evaluate(async () => {
+    for (const n of ['vehicle-play-v1', 'owen-puzzles-v18', 'road-school-v0']) { const c = await caches.open(n); await c.put('./probe-' + n, new Response('x')); }
+    const regs = await navigator.serviceWorker.getRegistrations();
+    for (const r of regs) await r.unregister();
+    await navigator.serviceWorker.register('./sw.js');
+  });
+  // force the worker to re-activate by reloading a couple of times
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(1500);
+  const keys = await page.evaluate(() => caches.keys());
+  if (!keys.includes('vehicle-play-v1')) bad.push('cache scope: vehicle-play-v1 was deleted by Road School (' + keys.join(',') + ')');
+  if (!keys.includes('owen-puzzles-v18')) bad.push('cache scope: owen-puzzles-v18 was deleted (' + keys.join(',') + ')');
+  if (!keys.some(k => /^road-school-v[1-9]/.test(k))) bad.push('cache scope: no road-school cache (' + keys.join(',') + ')');
+  await ctx.close();
+}
+
 async function offlineCheck(browser, bad) {
   const ctx = await browser.newContext(contextOpts(1280, 800));
   const page = await ctx.newPage();
@@ -266,6 +353,8 @@ async function offlineCheck(browser, bad) {
     try { await runViewport(browser, w, h, bad); } catch (e) { bad.push(`${w}x${h} crashed: ${String(e && e.stack || e).split("\n").filter(l => l.includes("run.js")).concat([String(e.message)]).join(" ")}`); }
   }
   await offlineCheck(browser, bad);
+  await wrongBounceCheck(browser, bad);
+  await cacheScopeCheck(browser, bad);
   await browser.close();
   fail(bad);
   console.log(`PASS road-school ${mode}`);
