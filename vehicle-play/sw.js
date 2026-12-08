@@ -1,4 +1,4 @@
-var CACHE='vehicle-play-v1';
+var CACHE='vehicle-play-v2';
 var ASSETS=["./","./index.html","./manifest.webmanifest","./icon.svg","./kit/lock.js","./kit/lock.css","./puzzles/","./puzzles/index.html","./vehicles/","./vehicles/index.html"];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){var pfx=CACHE.replace(/-v\d+$/,'-v');return Promise.all(ks.filter(function(k){return k!==CACHE&&k.indexOf(pfx)===0;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
